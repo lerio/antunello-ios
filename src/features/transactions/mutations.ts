@@ -61,7 +61,7 @@ export type TransactionInput = {
  * uuid` is what comes back if it does — an error that says nothing about the
  * actual cause.
  */
-export const OPTIMISTIC_ID_PREFIX = 'optimistic-';
+const OPTIMISTIC_ID_PREFIX = 'optimistic-';
 
 /**
  * Whether a row is a local placeholder rather than a persisted record.

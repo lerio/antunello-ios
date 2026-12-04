@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { categoryIconName } from '@/components/category-icon';
 import { CategoryForm } from '@/features/categories/category-form';
+import { findCustomRow } from '@/features/categories/registry';
 import { useCategories } from '@/features/categories/use-categories';
 import {
   canDeleteCategory,
@@ -13,9 +14,10 @@ import { useCategoryCounts } from '@/features/settings/use-category-counts';
 import { TransactionSheet } from '@/features/transactions/form/transaction-sheet';
 
 /**
- * Renaming and deleting categories means migrating the transactions that use
- * them, which is not designed yet — on web either. Saving and deleting here are
- * placeholders until it is, and the sheet stays open so nothing looks saved.
+ * Renaming categories means migrating the transactions that use them, which is
+ * not designed yet — on web either. Saving here is a placeholder until it is,
+ * and the sheet stays open so nothing looks saved. Deleting (custom, unused)
+ * categories is real.
  */
 function notAvailable() {
   Alert.alert('Not available yet', "Editing categories isn't available yet.");
@@ -33,7 +35,7 @@ export function EditCategorySheet() {
     type: string;
     sub?: string;
   }>();
-  const { categories } = useCategories();
+  const { categories, deleteCategory } = useCategories();
   const { data: counts } = useCategoryCounts();
 
   const entry = categories.find((cat) => cat.category === category && cat.type === type);
@@ -42,6 +44,24 @@ export function EditCategorySheet() {
     : sub
       ? subcategoryTransactionCount(counts, categories, entry, sub)
       : categoryTransactionCount(counts, categories, entry);
+
+  // Only custom categories can be deleted: built-in ones are hardcoded.
+  const isCustom =
+    !!entry && !!(sub ? findCustomRow(sub, entry.type, entry.category) : findCustomRow(entry.category, entry.type));
+
+  const handleDelete = async (dismiss: () => void) => {
+    if (!entry) return;
+    try {
+      await deleteCategory.mutateAsync(
+        sub
+          ? { name: sub, type: entry.type, parentCategory: entry.category }
+          : { name: entry.category, type: entry.type },
+      );
+      dismiss();
+    } catch (err) {
+      Alert.alert("Couldn't delete", err instanceof Error ? err.message : 'Something went wrong.');
+    }
+  };
 
   return (
     <TransactionSheet avoidKeyboard onDismiss={() => router.back()}>
@@ -56,8 +76,8 @@ export function EditCategorySheet() {
             initialIcon={sub ? undefined : categoryIconName(entry.category)}
             isMovement={!sub && entry.category === 'Money Transfer'}
             transactionCount={count}
-            canDelete={canDeleteCategory(entry, sub ?? null, count)}
-            onDelete={notAvailable}
+            canDelete={isCustom && canDeleteCategory(entry, sub ?? null, count)}
+            onDelete={() => handleDelete(dismiss)}
             onSubmit={async () => notAvailable()}
             onClose={dismiss}
           />

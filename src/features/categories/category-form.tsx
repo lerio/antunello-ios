@@ -239,8 +239,8 @@ export function CategoryForm({
                 canDelete
                   ? undefined
                   : isSub
-                    ? 'Only subcategories with no transactions can be deleted'
-                    : 'Only categories with no subcategories and no transactions can be deleted'
+                    ? 'Only custom subcategories with no transactions can be deleted'
+                    : 'Only custom categories with no subcategories and no transactions can be deleted'
               }
               style={({ pressed }) => [
                 styles.link,

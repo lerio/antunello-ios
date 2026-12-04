@@ -47,7 +47,7 @@ const byName = (a: string, b: string) => a.localeCompare(b);
  * subcategories follow their parent's built-in ones. A subcategory whose parent
  * no longer exists is dropped.
  */
-export function mergeCategories(custom: readonly CustomCategory[]): CategoryEntry[] {
+function mergeCategories(custom: readonly CustomCategory[]): CategoryEntry[] {
   const entries: CategoryEntry[] = CATEGORIES_WITH_TYPES.map((entry) => ({
     category: entry.category,
     subcategories: [...entry.subcategories],
@@ -85,6 +85,24 @@ let merged: CategoryEntry[] = mergeCategories([]);
 export function setCustomCategories(rows: readonly CustomCategory[]): void {
   customRows = rows;
   merged = mergeCategories(rows);
+}
+
+/**
+ * The custom row for this main category (no `parent`) or subcategory of
+ * `parent`, matched by name and type; undefined for a built-in one.
+ */
+export function findCustomRow(
+  name: string,
+  type: CategoryType,
+  parent?: string,
+): CustomCategory | undefined {
+  return customRows.find(
+    (row) =>
+      row.name === name &&
+      row.parent_category === (parent ?? null) &&
+      // A row without a type predates migration 028; it can only match by name.
+      (row.type === null || row.type === type),
+  );
 }
 
 /** Every category, built-in then custom. */

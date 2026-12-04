@@ -80,6 +80,9 @@ export const qk = {
   /** Transaction counts per category and subcategory, for Settings → Categories. */
   categoryCounts: () => ['category-counts'] as const,
 
+  /** The latest transaction date per category and subcategory, for ordering pickers. */
+  categoryRecency: () => ['category-recency'] as const,
+
   /** The user's own categories (`custom_categories`). */
   customCategories: () => ['custom-categories'] as const,
 
@@ -121,7 +124,7 @@ export const qk = {
  * The set mirrors what the web app persisted to localStorage, which was
  * likewise limited to transaction data.
  */
-export const PERSISTED_ROOTS: readonly string[] = [
+const PERSISTED_ROOTS: readonly string[] = [
   TX,
   'funds',
   'fund-balances',

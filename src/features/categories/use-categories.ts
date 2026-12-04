@@ -4,7 +4,7 @@
  * `useCustomCategories` is the light hook: it loads the rows and publishes them
  * to the registry while rendering, before any child reads them. Components that
  * only draw a category icon use it, so they re-render when custom icons arrive.
- * `useCategories` adds the merged lists and adding a category.
+ * `useCategories` adds the merged lists and adding and deleting a category.
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import {
   allCategories,
   allMainCategories,
+  findCustomRow,
   isCategoryOfType,
   setCustomCategories,
   subCategoriesByName,
@@ -69,6 +70,21 @@ export function useCategories() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.customCategories() }),
   });
 
+  /**
+   * Delete a custom category, or a subcategory of `parentCategory`. Built-in
+   * ones cannot be deleted. The caller checks it has no transactions (and, for
+   * a main category, no subcategories).
+   */
+  const deleteCategory = useMutation({
+    mutationFn: async (values: { name: string; type: CategoryType; parentCategory?: string }) => {
+      const row = findCustomRow(values.name, values.type, values.parentCategory);
+      if (!row) throw new Error(`"${values.name}" is a built-in category and can't be deleted.`);
+      const { error } = await supabase.from('custom_categories').delete().eq('id', row.id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.customCategories() }),
+  });
+
   // The registry is rebuilt when the rows change; these read it, so they are
   // memoised on the rows to stay stable between renders.
   const rows = query.data;
@@ -81,8 +97,9 @@ export function useCategories() {
       isCategoryOfType,
       isLoading: query.isLoading,
       addCategory,
+      deleteCategory,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, query.isLoading, addCategory],
+    [rows, query.isLoading, addCategory, deleteCategory],
   );
 }
