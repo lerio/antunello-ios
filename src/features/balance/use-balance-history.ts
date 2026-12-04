@@ -17,6 +17,7 @@ import {
 } from '@/features/balance/balance-series';
 import { qk, type TimeRange } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
+import { deviceTimeZone } from '@/lib/time-zone';
 
 /** Bucket width per range: enough shape to read, no more rows than needed. */
 const BUCKET_BY_RANGE: Record<TimeRange, 'day' | 'week' | 'month'> = {
@@ -30,11 +31,6 @@ type NetWorthRow = {
   bucket_start: string;
   delta: number;
 };
-
-/** The device's IANA timezone, so month boundaries match what the user sees. */
-function deviceTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-}
 
 async function fetchSeries(timeRange: TimeRange): Promise<{ date: string; delta: number }[]> {
   const {

@@ -34,8 +34,6 @@ export const FEATURE_MAP = [
   { web: 'app/protected/funds/page.tsx', status: 'ported', ios: ['src/app/(tabs)/(home)/funds.tsx', 'src/features/funds/funds-view.tsx'] },
   { web: 'app/protected/transactions/page.tsx', status: 'ported', ios: ['src/features/transactions/month-view.tsx', 'src/app/(tabs)/transactions/index.tsx'] },
   { web: 'app/protected/year/page.tsx', status: 'ported', ios: ['src/features/year/year-view.tsx', 'src/app/(tabs)/transactions/year.tsx'] },
-  { web: 'app/protected/add/page.tsx', status: 'ported', ios: ['src/app/transaction/new.tsx'] },
-  { web: 'app/protected/edit/[id]/page.tsx', status: 'ported', ios: ['src/app/transaction/[id].tsx'] },
   { web: 'app/protected/search/page.tsx', status: 'ported', ios: ['src/features/search/search-view.tsx', 'src/app/(tabs)/transactions/search.tsx'] },
   { web: 'app/protected/filter/page.tsx', status: 'ported', ios: ['src/app/(tabs)/transactions/filter.tsx', 'src/features/search/search-view.tsx'], note: 'Redirects to the merged search screen with the filter sheet open.' },
   { web: 'app/protected/category/[category]/page.tsx', status: 'ported', ios: ['src/features/category/category-view.tsx', 'src/app/(tabs)/transactions/category/[category].tsx'] },
@@ -47,7 +45,6 @@ export const FEATURE_MAP = [
 
   // --- API routes --------------------------------------------------------
   { web: 'app/api/cron/sync/route.ts', status: 'ported', ios: ['src/features/settings/mutations.ts'], note: 'Called per account by "Fetch now".' },
-  { web: 'app/api/pending-transactions/[id]/route.ts', status: 'ported', ios: ['src/features/pending/queries.ts'], note: 'Updates the pending row directly, RLS-scoped.' },
   { web: 'app/api/enable-banking/update-mapping/route.ts', status: 'ported', ios: ['src/features/settings/mutations.ts'], note: 'Writes the account settings directly, RLS-scoped.' },
   { web: 'app/api/transactions/bulk-fetch/route.ts', status: 'deliberate', note: 'Per-account "Fetch now" in Settings covers it.' },
   { web: 'app/api/enable-banking/auth/route.ts', status: 'deliberate', note: 'Bank connection happens in the browser, on the web app.' },
@@ -69,11 +66,13 @@ export const FEATURE_MAP = [
   { web: 'components/features/pending-transactions-button.tsx', status: 'ported', ios: ['src/features/pending/components/pending-banner.tsx'], note: 'A tab badge and a banner replace the floating bell.' },
   { web: 'components/features/search-summary.tsx', status: 'ported', ios: ['src/features/search/components/search-summary.tsx'] },
   { web: 'components/features/transaction-form-modal.tsx', status: 'ported', ios: ['src/features/transactions/form/transaction-form.tsx'] },
-  { web: 'components/features/transaction-form-html-design.tsx', status: 'deliberate', note: 'The web modal and standalone add/edit pages are one sheet here (PARITY.md, "Screens merged").' },
   { web: 'components/features/transaction-summary.tsx', status: 'ported', ios: ['src/features/transactions/components/month-summary-card.tsx', 'src/features/year/year-view.tsx'] },
+  { web: 'components/features/summary-tables.tsx', status: 'ported', ios: ['src/features/transactions/components/month-summary-card.tsx', 'src/features/year/year-view.tsx'], note: 'The tables of transaction-summary.tsx, split into their own file on the web.' },
+  { web: 'components/features/bank-card.tsx', status: 'ported', ios: ['src/features/settings/components/bank-integrations.tsx'], note: 'One bank on the Settings Integrations tab; split out of the settings page on the web.' },
+  { web: 'components/features/trade-republic-auth-form.tsx', status: 'deliberate', note: 'Trade Republic login runs in the browser: bank connect and re-authenticate open the web app (see the settings page entry).' },
   { web: 'components/features/transactions-table-optimized.tsx', status: 'ported', ios: ['src/features/transactions/components/transaction-row.tsx', 'src/features/transactions/components/day-header.tsx'] },
   { web: 'components/features/fund-categories-manager.tsx', status: 'ported', ios: ['src/features/settings/components/funds-manager.tsx', 'src/features/settings/use-fund-categories.ts'], note: 'The Settings Funds tab. Written directly, RLS-scoped.' },
-  { web: 'components/features/categories-manager.tsx', status: 'ported', ios: ['src/features/settings/components/categories-manager.tsx', 'src/features/settings/category-sections.ts', 'src/features/settings/use-category-counts.ts'], note: 'The Settings Categories tab. Add/edit/delete are placeholders on both clients until the transaction migration is designed.' },
+  { web: 'components/features/categories-manager.tsx', status: 'ported', ios: ['src/features/settings/components/categories-manager.tsx', 'src/features/settings/category-sections.ts', 'src/features/settings/use-category-counts.ts'], note: 'The Settings Categories tab. Add and delete (custom, unused categories) work on both clients; edit is a placeholder until the transaction migration is designed.' },
 
   // --- Layout components -------------------------------------------------
   { web: 'components/layout/navigation.tsx', status: 'ported', ios: ['src/app/(tabs)/_layout.tsx'] },

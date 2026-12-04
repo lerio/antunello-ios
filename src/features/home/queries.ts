@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { qk } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
+import { deviceTimeZone } from '@/lib/time-zone';
 
 /** Row returned by `get_month_pace`. */
 type MonthPaceRow = {
@@ -56,16 +57,6 @@ export type MonthMover = {
   /** What it has cost so far minus what a typical month would have by now. */
   delta: number;
 };
-
-/**
- * The device's IANA timezone. The database attributes dates in it, so a payment
- * just after local midnight on the 1st belongs to the month the user thinks it
- * does. Hermes omits the field on some builds; UTC then matches the old
- * behaviour rather than silently shifting a day.
- */
-function deviceTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-}
 
 /** Today's local date as `YYYY-MM-DD`. */
 function localToday(timeZone: string): string {

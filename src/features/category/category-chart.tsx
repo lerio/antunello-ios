@@ -9,6 +9,7 @@ import { formatCurrency } from '@/domain/currency';
 import type { CategoryDataPoint } from '@/features/category/category-history';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
 import { useTheme } from '@/hooks/use-theme';
+import { formatAxisDate } from '@/lib/axis-date';
 import type { TimeRange } from '@/lib/query-keys';
 
 const RANGES: readonly { value: TimeRange; label: string }[] = [
@@ -130,26 +131,6 @@ function formatAxisAmount(value: number | null): string {
   if (value >= 10000) return `${Math.round(value / 1000)}k`;
   if (value >= 1000) return `${(value / 1000).toFixed(1)}k`;
   return String(Math.round(value));
-}
-
-/**
- * X-axis labels, at a granularity that suits the range.
- *
- * A range of years labelled by day would print every bar identically, and a
- * range of days labelled by year would do the same.
- */
-function formatAxisDate(isoDate: string | undefined, timeRange: TimeRange): string {
-  if (!isoDate) return '';
-
-  const date = new Date(`${isoDate}T00:00:00.000Z`);
-
-  if (timeRange === '1m') {
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  }
-  if (timeRange === '1y') {
-    return date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
-  }
-  return date.toLocaleDateString('en-GB', { year: 'numeric', timeZone: 'UTC' });
 }
 
 const styles = StyleSheet.create({

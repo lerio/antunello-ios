@@ -28,14 +28,13 @@ export function moodOf(percent: number | null): PaceMood {
   return 'inline';
 }
 
+type Culprit = { mainCategory: string; delta: number; spentToDate: number; typicalToDate: number };
+
 /**
  * Group movers by main category, sum their deltas, then pick the five biggest.
  */
-export function culpritsOf<T extends { mainCategory: string; delta: number; spentToDate: number; typicalToDate: number }>(
-  movers: readonly T[],
-  limit = 5,
-): Array<{ mainCategory: string; delta: number; spentToDate: number; typicalToDate: number }> {
-  const byMain = new Map<string, { mainCategory: string; spentToDate: number; typicalToDate: number; delta: number }>();
+export function culpritsOf(movers: readonly Culprit[], limit = 5): Culprit[] {
+  const byMain = new Map<string, Culprit>();
   for (const m of movers) {
     const existing = byMain.get(m.mainCategory);
     if (existing) {

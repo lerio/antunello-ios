@@ -18,11 +18,14 @@ import { PickerSheet, type PickerOption } from '@/components/picker-sheet';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { CURRENCY_OPTIONS } from '@/domain/app-constants';
 import { hasValidationErrors } from '@/domain/form-validation';
 import {
   type FundCategory,
 } from '@/domain/types';
+import { sortByRecency } from '@/features/categories/category-recency';
 import { useCategories } from '@/features/categories/use-categories';
+import { useCategoryRecency } from '@/features/categories/use-category-recency';
 import { useFunds } from '@/features/funds/use-funds';
 import { DateField } from '@/features/transactions/form/date-field';
 import {
@@ -155,6 +158,7 @@ export function TransactionForm({
 
   const { data: funds = [] } = useFunds();
   const { categories, subCategoriesFor } = useCategories();
+  const categoryLastUsed = useCategoryRecency();
   const { suggestions, shouldShow } = useTitleSuggestions(form.title);
 
   const addTransaction = useAddTransaction();
@@ -171,7 +175,7 @@ export function TransactionForm({
   const showErrors = form.hasAttemptedSubmit;
   const errorList = hasValidationErrors(form.errors);
 
-  const currencySymbol = { EUR: '€', USD: '$', JPY: '¥' }[form.currency];
+  const currencySymbol = CURRENCY_OPTIONS.find((option) => option.value === form.currency)?.symbol;
 
   async function handleSave() {
     if (saving.current) return;
@@ -224,15 +228,20 @@ export function TransactionForm({
       });
   }
 
-  const mainCategoryOptions: PickerOption[] = categories.filter(
-    (category) =>
-      category.type === form.type && category.category !== MONEY_TRANSFER_CATEGORY,
+  const mainCategoryOptions: PickerOption[] = sortByRecency(
+    categories.filter(
+      (category) =>
+        category.type === form.type && category.category !== MONEY_TRANSFER_CATEGORY,
+    ),
+    categoryLastUsed,
+    (category) => `${form.type}|${category.category}`,
   ).map((category) => ({ value: category.category, label: category.category }));
 
   // A name can exist as both an income and an expense category; the type picks which.
-  const subCategoryOptions: PickerOption[] = subCategoriesFor(
-    form.mainCategory,
-    form.type,
+  const subCategoryOptions: PickerOption[] = sortByRecency(
+    subCategoriesFor(form.mainCategory, form.type),
+    categoryLastUsed,
+    (sub) => `${form.type}|${form.mainCategory}|${sub}`,
   ).map((sub) => ({ value: sub, label: sub }));
 
   const fundOptions: PickerOption[] = funds.map((fund: FundCategory) => ({
@@ -354,11 +363,7 @@ export function TransactionForm({
             />
           </View>
 
-          {showErrors && form.errors.amount ? (
-            <ThemedText themeColor="destructive" style={styles.fieldError}>
-              {form.errors.amount}
-            </ThemedText>
-          ) : null}
+          <FieldError message={showErrors ? form.errors.amount : ''} />
 
           <TypeSelector form={form} dispatch={dispatch} disabled={disabled} />
 
@@ -394,11 +399,7 @@ export function TransactionForm({
                 ]}
                 accessibilityLabel="Title"
               />
-              {showErrors && form.errors.title ? (
-                <ThemedText themeColor="destructive" style={styles.fieldError}>
-                  {form.errors.title}
-                </ThemedText>
-              ) : null}
+              <FieldError message={showErrors ? form.errors.title : ''} />
             </View>
           )}
 
@@ -651,6 +652,15 @@ export function TransactionForm({
   );
 }
 
+/** A validation message under a field; nothing when there is none. */
+function FieldError({ message }: { message: string }) {
+  return message ? (
+    <ThemedText themeColor="destructive" style={styles.fieldError}>
+      {message}
+    </ThemedText>
+  ) : null;
+}
+
 /**
  * Expense, income and transfer, matching the web app's mobile type selector.
  *
@@ -830,11 +840,7 @@ export function FieldRow({
         />
       ) : null}
 
-      {error ? (
-        <ThemedText themeColor="destructive" style={styles.fieldError}>
-          {error}
-        </ThemedText>
-      ) : null}
+      <FieldError message={error ?? ''} />
     </View>
   );
 }

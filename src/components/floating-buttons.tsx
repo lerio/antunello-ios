@@ -6,7 +6,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Kept in step with the list padding that clears the stacked pair. */
-export const FLOATING_BUTTON_SIZE = 54;
+const FLOATING_BUTTON_SIZE = 54;
 /** The web app stacks its two floating buttons 16px apart. */
 const STACK_GAP = Spacing.three;
 

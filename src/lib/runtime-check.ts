@@ -37,7 +37,7 @@ const EXPECTED_FRACTION_DIGITS: Record<string, number> = {
  *
  * @throws {Error} If `Intl` disagrees with the expected table.
  */
-export function assertIntlSupport(): void {
+function assertIntlSupport(): void {
   const wrong: string[] = [];
 
   for (const [currency, expected] of Object.entries(EXPECTED_FRACTION_DIGITS)) {
@@ -81,7 +81,7 @@ export function assertIntlSupport(): void {
  *
  * @throws {Error} If formatting diverges from the expected convention.
  */
-export function assertCurrencyFormatting(): void {
+function assertCurrencyFormatting(): void {
   const problems: string[] = [];
 
   // Small amounts keep the decimal separator unambiguous. The four-digit check

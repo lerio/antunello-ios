@@ -45,26 +45,12 @@ import { useCustomCategories } from '@/features/categories/use-categories';
 import { useFunds } from '@/features/funds/use-funds';
 import { useAvailableYears } from '@/features/year/use-available-years';
 import { useTheme } from '@/hooks/use-theme';
+import { MONTH_NAMES } from '@/lib/months';
 
 const TYPE_OPTIONS = [
   { value: 'income', label: 'Income' },
   { value: 'expense', label: 'Expense' },
   { value: 'movement', label: 'Movement' },
-];
-
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
 ];
 
 type OpenPicker = 'year' | 'month' | 'category' | 'subcategory' | 'fund' | null;
@@ -276,7 +262,7 @@ export function FilterSheet({ visible, criteria, onChange, onClose }: FilterShee
             {...pickerProps[openPicker]}
             // Remounts on each open, so the search box starts empty.
             key={openPicker}
-            searchable={PICKER_TITLES[openPicker] !== 'Year' && PICKER_TITLES[openPicker] !== 'Month'}
+            searchable={openPicker !== 'year' && openPicker !== 'month'}
           />
         ) : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

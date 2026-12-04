@@ -21,6 +21,7 @@ import { usePrivacy } from '@/features/privacy/privacy-provider';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
 import { useTheme } from '@/hooks/use-theme';
 import { messageOf } from '@/lib/errors';
+import { formatAxisDate } from '@/lib/axis-date';
 import type { TimeRange } from '@/lib/query-keys';
 
 const RANGES: readonly { value: TimeRange; label: string }[] = [
@@ -273,26 +274,6 @@ function formatAxisAmount(value: number | null): string {
   if (absolute >= 10000) return `${sign}${Math.round(absolute / 1000)}k`;
   if (absolute >= 1000) return `${sign}${(absolute / 1000).toFixed(1)}k`;
   return `${sign}${Math.round(absolute)}`;
-}
-
-/**
- * X-axis labels, at a granularity that suits the range.
- *
- * A five-year axis showing "12 Sep" would be unreadable, and a one-month axis
- * showing "Sep 2026" would label every point identically.
- */
-function formatAxisDate(isoDate: string | undefined, timeRange: TimeRange): string {
-  if (!isoDate) return '';
-
-  const date = new Date(`${isoDate}T00:00:00.000Z`);
-
-  if (timeRange === '1m') {
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  }
-  if (timeRange === '1y') {
-    return date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
-  }
-  return date.toLocaleDateString('en-GB', { year: 'numeric', timeZone: 'UTC' });
 }
 
 /** The tooltip's heading, which shows the full date since the axis does not. */

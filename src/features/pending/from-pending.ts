@@ -19,6 +19,7 @@ import {
   initialFormState,
   type FormState,
 } from '@/features/transactions/form/reducer';
+import { asCurrency } from '@/features/transactions/form/from-transaction';
 import type { PendingTransaction } from '@/features/pending/types';
 
 /**
@@ -61,11 +62,6 @@ export function formStateFromPending(
         }
       : null,
   };
-}
-
-/** Whether a currency string is one the form offers. */
-function asCurrency(value: string): FormState['currency'] {
-  return value === 'USD' || value === 'JPY' ? value : 'EUR';
 }
 
 /** Whether a pending row carries Trade Republic bonuses to create on accept. */

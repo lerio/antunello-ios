@@ -195,12 +195,6 @@ tasks, and delete-all in particular is not something to put a thumb away from. F
 
 The web app's `/` landing page is absent too: this app opens to sign-in or Home.
 
-### Screens merged
-
-The web app has both a transaction modal and standalone `/protected/add` and
-`/protected/edit/[id]` pages. This app ships the capability as a single sheet.
-Capability parity is preserved; screen count is not.
-
 ### Refresh model
 
 The web app polls a `(count, last-updated_at)` fingerprint every 15 seconds,

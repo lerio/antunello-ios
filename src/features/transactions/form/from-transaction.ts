@@ -25,7 +25,7 @@ export type TransactionLike = {
 };
 
 /** Currencies the form accepts, so an unexpected one cannot reach the picker. */
-function asCurrency(value: string): FormState['currency'] {
+export function asCurrency(value: string): FormState['currency'] {
   return value === 'USD' || value === 'JPY' ? value : 'EUR';
 }
 

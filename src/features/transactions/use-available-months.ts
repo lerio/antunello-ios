@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { supabase } from '@/lib/supabase';
+import { MONTH_NAMES } from '@/lib/months';
 import { qk } from '@/lib/query-keys';
 
 export type MonthOption = {
@@ -32,11 +33,6 @@ export type MonthOption = {
   isToday: boolean;
   isFuture: boolean;
 };
-
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
 
 const MONTH_SHORT = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',

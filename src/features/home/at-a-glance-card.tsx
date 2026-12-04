@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Card, CardToggle } from '@/components/card';
 import { CategoryGlyph } from '@/components/category-icon';
@@ -12,7 +12,7 @@ import {
   percentageOverTypical,
   previousMonthWindow,
 } from '@/features/home/home-math';
-import { useMonthMovers, useMonthPace, type MonthMover } from '@/features/home/queries';
+import { useMonthMovers, useMonthPace } from '@/features/home/queries';
 import { usePrivacy } from '@/features/privacy/privacy-provider';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
 import { useTheme } from '@/hooks/use-theme';
