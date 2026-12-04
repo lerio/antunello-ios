@@ -1,7 +1,7 @@
 /**
  * @vendored-from antunello-app:types/database.ts
- * @upstream-sha256 e87fc5761c25cea5bacffc1a171d62dbf276ff891bb53e575760052f850dfdee
- * @vendored-on 2026-10-27
+ * @upstream-sha256 687a50a7cd04b66d51d53241b9ee534254a50e7e0910c26db0f48bce7e178573
+ * @vendored-on 2026-12-04
  * @parity exact
  * @divergences none
  *
@@ -134,32 +134,10 @@ export const CATEGORIES_WITH_TYPES: ReadonlyArray<CategoryData> = [
   { category: "Primary Income", subcategories: ["Investment Income", "Salary"], type: "income" },
   { category: "Services", subcategories: ["Bank Fees", "Digital Services", "Office", "Other Services", "Postal Office", "Stationery"], type: "expense" },
   { category: "Shopping", subcategories: ["Books and Comics", "Clothing and Accessories", "Tech and Gadgets", "Toys and Videogames"], type: "expense" },
-  { category: "Taxes and Fines", subcategories: ["Fines", "Income Taxes", "Investment Losses", "Property Taxes"], type: "expense" },
+  { category: "Taxes and Fines", subcategories: ["Fines", "Income Taxes", "Property Taxes"], type: "expense" },
   { category: "Transportation", subcategories: ["Fuel", "Parking and Tolls", "Public Transportation", "Taxi and Car Sharing", "Vehicles and Maintenance"], type: "expense" },
   { category: "Travel", subcategories: ["Accommodations", "Flights", "Trains and Buses", "Travel Fees"], type: "expense" }
 ]
-
-// Derived arrays from CATEGORIES_WITH_TYPES
-/** Array of all main category names. */
-export const MAIN_CATEGORIES = CATEGORIES_WITH_TYPES.map(cat => cat.category)
-
-/** Mapping from each main category to its list of subcategories. */
-export const SUB_CATEGORIES: Record<string, string[]> = CATEGORIES_WITH_TYPES.reduce(
-  (acc, cat) => ({ ...acc, [cat.category]: cat.subcategories }),
-  {}
-)
-
-/**
- * Determine whether a main category is income or expense.
- *
- * @param category - The name of the main category to look up.
- * @returns `"income"` or `"expense"`; defaults to `"expense"` if the
- *          category is not found.
- */
-export function getCategoryType(category: string): 'income' | 'expense' {
-  const categoryData = CATEGORIES_WITH_TYPES.find(cat => cat.category === category);
-  return categoryData?.type || 'expense';
-}
 
 // Top-level fund categories
 /** The top-level grouping labels for fund categories. */

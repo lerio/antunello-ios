@@ -1,7 +1,7 @@
 /**
  * @vendored-from antunello-app:utils/date.ts
- * @upstream-sha256 30a6dec50a6173cf1a9f0ab513936aef69e9108280d9806c5de1c983b2b99a0f
- * @vendored-on 2026-10-27
+ * @upstream-sha256 4085721d88b0d479f8596d2d8aab34b6aca2e6b4ad6ec54d66eba83cf875a897
+ * @vendored-on 2026-12-04
  * @parity exact
  * @divergences none
  *
@@ -51,20 +51,6 @@ export function parseISODateTime(dateString: string): Date {
   return new Date(dateString)
 }
 
-// Format date for datetime-local input (local timezone)
-/**
- * Converts an ISO date string to the format required by datetime-local HTML inputs.
- * Adjusts for the local timezone offset to produce a correct local datetime value.
- *
- * @param dateString - ISO 8601 date string (e.g. "2025-08-15T14:30:00.000Z")
- * @returns A string in "YYYY-MM-DDTHH:MM" format suitable for datetime-local input
- */
-export function formatDateTimeLocal(dateString: string): string {
-  const date = parseISODateTime(dateString)
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-  return localDate.toISOString().slice(0, 16)
-}
-
 // Format date only (DD/MM/YYYY)
 /**
  * Formats an ISO date string to a short date representation using Italian locale.
@@ -80,17 +66,6 @@ export function formatDate(isoString: string): string {
     month: '2-digit',
     year: 'numeric',
   })
-}
-
-// Parse datetime-local input and return ISO string
-/**
- * Parses a value from a datetime-local input and converts it to an ISO 8601 string.
- *
- * @param date - A date string as returned by a datetime-local HTML input
- * @returns The date as an ISO 8601 string
- */
-export function parseDateTime(date: string): string {
-  return new Date(date).toISOString()
 }
 
 // Format date with relative labels (Today, Yesterday) and day of week for older dates
