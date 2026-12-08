@@ -1,15 +1,15 @@
-import { Host, Picker, Text as SwiftText } from '@expo/ui/swift-ui';
-import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import {
   Circle,
+  DashPathEffect,
+  Line as SkiaLine,
   LinearGradient,
   matchFont,
   vec,
 } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { runOnJS, useAnimatedReaction } from 'react-native-reanimated';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Area, CartesianChart, Line, useChartPressState } from 'victory-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -20,8 +20,8 @@ import { useBalanceHistory } from '@/features/balance/use-balance-history';
 import { usePrivacy } from '@/features/privacy/privacy-provider';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
 import { useTheme } from '@/hooks/use-theme';
-import { messageOf } from '@/lib/errors';
 import { formatAxisDate } from '@/lib/axis-date';
+import { messageOf } from '@/lib/errors';
 import type { TimeRange } from '@/lib/query-keys';
 
 const RANGES: readonly { value: TimeRange; label: string }[] = [
@@ -39,7 +39,8 @@ const RANGE_ACCESSIBILITY: Record<TimeRange, string> = {
   all: 'all time',
 };
 
-const CHART_HEIGHT = 220;
+/** Web `ResponsiveContainer height={240}`. */
+const CHART_HEIGHT = 240;
 
 type BalanceChartProps = {
   /** The Balance card's total. The series' last point is set to it. */
@@ -79,6 +80,9 @@ export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
   }, [points]);
   const yDomain: [number, number] | undefined =
     yTicks.length > 1 ? [yTicks[0], yTicks[yTicks.length - 1]] : undefined;
+  // Without an explicit x domain victory spans only the first to the last x
+  // *tick*, silently cropping every point outside the labelled ones.
+  const xDomain: [number, number] = [0, Math.max(points.length - 1, 1)];
 
   // Skia needs a real font to draw the axis labels; `font: null` hides them.
   const axisFont = useMemo(
@@ -145,19 +149,34 @@ export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
           </ThemedText>
         )}
 
-        <Host style={styles.rangeHost} seedColor={theme.tint}>
-          <Picker
-            label="Chart range"
-            selection={timeRange}
-            onSelectionChange={(value) => setTimeRange(value)}
-            modifiers={[pickerStyle('segmented')]}>
-            {RANGES.map((range) => (
-              <SwiftText key={range.value} modifiers={[tag(range.value)]}>
-                {range.label}
-              </SwiftText>
-            ))}
-          </Picker>
-        </Host>
+        <View style={styles.ranges} accessibilityRole="radiogroup" accessibilityLabel="Chart range">
+          {RANGES.map((range) => {
+            const selected = range.value === timeRange;
+            return (
+              <Pressable
+                key={range.value}
+                onPress={() => setTimeRange(range.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={RANGE_ACCESSIBILITY[range.value]}
+                style={[
+                  styles.rangePill,
+                  {
+                    backgroundColor: selected ? theme.tint : 'transparent',
+                    borderColor: selected ? theme.tint : theme.separator,
+                  },
+                ]}>
+                <ThemedText
+                  style={[
+                    styles.rangeText,
+                    { color: selected ? theme.onTint : theme.textSecondary },
+                  ]}>
+                  {range.label}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
       <View
@@ -205,21 +224,38 @@ export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
             xKey="x"
             yKeys={['balance']}
             chartPressState={state}
-            domain={yDomain ? { y: yDomain } : undefined}
-            padding={{ top: 8, right: 8, bottom: 24, left: 40 }}
-            domainPadding={{ top: 12, bottom: 12 }}
+            domain={{ x: xDomain, ...(yDomain ? { y: yDomain } : {}) }}
+            // Victory adds the outset axis labels' own size on top of this padding, so
+            // these are only the outer margins: equal left and right, labels flush
+            // with the card's edge, leaving the plot as wide as possible.
+            padding={{ top: 6, right: 6, bottom: 0, left: 0 }}
+            domainPadding={{ top: 12, bottom: 12, left: 6, right: 12 }}
             axisOptions={{
               font: axisFont,
               tickValues: { x: xTicks, y: yTicks },
-              lineColor: { grid: { x: 'transparent', y: theme.separator }, frame: 'transparent' },
-              lineWidth: { grid: { x: 0, y: 1 }, frame: 0 },
+              // The default of 5 silently drops ticks from the list given.
+              tickCount: { x: xTicks.length, y: yTicks.length },
+              // Gridlines are drawn below, dashed like web's `strokeDasharray="2 4"`.
+              lineColor: { grid: { x: 'transparent', y: 'transparent' }, frame: 'transparent' },
+              lineWidth: { grid: { x: 0, y: 0 }, frame: 0 },
+              labelOffset: { x: 6, y: 6 },
               labelColor: theme.textSecondary,
               formatYLabel: formatAxisAmount,
               formatXLabel: (value) =>
                 formatAxisDate(points[value ?? 0]?.date, timeRange),
             }}>
-            {({ points: chartPoints, chartBounds }) => (
+            {({ points: chartPoints, chartBounds, yScale }) => (
               <>
+                {yTicks.map((tick) => (
+                  <SkiaLine
+                    key={tick}
+                    p1={vec(chartBounds.left, yScale(tick))}
+                    p2={vec(chartBounds.right, yScale(tick))}
+                    color={`${theme.separator}99`}
+                    strokeWidth={1}>
+                    <DashPathEffect intervals={[2, 4]} />
+                  </SkiaLine>
+                ))}
                 <Area
                   points={chartPoints.balance}
                   y0={chartBounds.bottom}
@@ -240,7 +276,7 @@ export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
                   <Circle
                     cx={chartPoints.balance[chartPoints.balance.length - 1]?.x ?? 0}
                     cy={chartPoints.balance[chartPoints.balance.length - 1]?.y ?? 0}
-                    r={4}
+                    r={3}
                     color={theme.chartLine}
                   />
                 ) : (
@@ -298,23 +334,38 @@ const styles = StyleSheet.create({
     elevation: 1,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  // Web: pills `mt-3`, chart `mt-4`, both flush with the card's own padding.
   embedded: {
-    paddingTop: Spacing.two,
-    gap: Spacing.two,
+    gap: Spacing.three,
+    marginTop: 12,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: 0,
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
   },
-  rangeHost: {
-    flex: 1,
-    height: 34,
+  ranges: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  // Web `min-h-11 rounded-md border px-3 py-1.5 text-xs`.
+  rangePill: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rangeText: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   tooltip: {
     // Absolute, so it floats over the plot instead of entering the layout.

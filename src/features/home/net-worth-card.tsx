@@ -32,40 +32,14 @@ export function NetWorthCard() {
   const [chartOpen, setChartOpen] = useState(false);
 
   return (
-    <Card>
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <ThemedText
-            accessibilityRole="header"
-            themeColor="text"
-            style={styles.sectionLabel}>
-            Net worth
-          </ThemedText>
-
-          {isLoading ? (
-            <ActivityIndicator size="small" />
-          ) : (
-            <>
-              <PrivacyValue style={styles.total}>
-                {formatCurrency(data?.totalEUR ?? 0, 'EUR')}
-              </PrivacyValue>
-              <View style={styles.asOfRow}>
-                <ThemedText themeColor="textSecondary" style={styles.asOf}>
-                  {`as of ${todayLabel()}`}
-                </ThemedText>
-                <Pressable
-                  onPress={() => router.push('/funds')}
-                  hitSlop={8}
-                  accessibilityRole="link"
-                  accessibilityLabel="Check funds">
-                  <ThemedText themeColor="tint" style={styles.checkFunds}>
-                    Check funds
-                  </ThemedText>
-                </Pressable>
-              </View>
-            </>
-          )}
-        </View>
+    <Card style={styles.card}>
+      <View style={styles.titleRow}>
+        <ThemedText
+          accessibilityRole="header"
+          themeColor="text"
+          style={styles.sectionLabel}>
+          Net worth
+        </ThemedText>
 
         <CardToggle
           open={chartOpen}
@@ -74,6 +48,30 @@ export function NetWorthCard() {
           closedLabel="Show chart"
         />
       </View>
+
+      {isLoading ? (
+        <ActivityIndicator size="small" style={styles.loading} />
+      ) : (
+        <>
+          <PrivacyValue style={styles.total}>
+            {formatCurrency(data?.totalEUR ?? 0, 'EUR')}
+          </PrivacyValue>
+          <View style={styles.asOfRow}>
+            <ThemedText themeColor="textSecondary" style={styles.asOf}>
+              {`as of ${todayLabel()}`}
+            </ThemedText>
+            <Pressable
+              onPress={() => router.push('/funds')}
+              hitSlop={8}
+              accessibilityRole="link"
+              accessibilityLabel="Check funds">
+              <ThemedText themeColor="tint" style={styles.checkFunds}>
+                Check funds
+              </ThemedText>
+            </Pressable>
+          </View>
+        </>
+      )}
 
       {error ? (
         <ThemedText themeColor="destructive" style={styles.errorText}>
@@ -87,15 +85,18 @@ export function NetWorthCard() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
+  // Web stacks these with margins (`mt-1`) rather than a uniform gap.
+  card: {
+    gap: 0,
   },
-  headerLeft: {
-    flex: 1,
-    gap: Spacing.half,
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  loading: {
+    alignSelf: 'flex-start',
+    marginTop: Spacing.two,
   },
   sectionLabel: {
     fontSize: 18,                 // matches web text-lg (18px)
@@ -106,11 +107,13 @@ const styles = StyleSheet.create({
     lineHeight: 36,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
+    marginTop: Spacing.one,
   },
   asOfRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+    marginTop: Spacing.one,
   },
   asOf: {
     fontSize: 12,
