@@ -75,8 +75,8 @@ export function AtAGlanceCard() {
   // Extra spending versus last month is bad news, so its colour rule is
   // inverted: positive is unfavourable here.
   const vsPrevMonth =
-    pace && pace.prevMonthNetToDay !== null
-      ? pace.netToDate - pace.prevMonthNetToDay
+    pace && pace.prevMonthSpentToDay > 0
+      ? pace.spentToDate - pace.prevMonthSpentToDay
       : null;
 
   return (
@@ -257,19 +257,6 @@ export function AtAGlanceCard() {
                 </PrivacyValue>
               </View>
             ) : null}
-
-            <View style={[styles.comparisonRow, { borderTopColor: theme.separator }]}>
-              <ThemedText themeColor="textSecondary" style={styles.comparisonLabel}>
-                Net cash flow, last 30 days
-              </ThemedText>
-              <PrivacyValue
-                style={[
-                  styles.comparisonValue,
-                  { color: pace.prior30dNet >= 0 ? theme.income : theme.expense },
-                ]}>
-                {`${arrow(pace.prior30dNet)} ${signed(pace.prior30dNet)}`}
-              </PrivacyValue>
-            </View>
           </View>
             </>
           ) : null}

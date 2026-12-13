@@ -20,12 +20,11 @@ type MonthPaceRow = {
   spent_to_date: number;
   // Absent until migration 025 has been applied.
   split_spent_to_date?: number | null;
-  net_to_date: number;
-  prev_month_net_to_day: number | null;
+  // Absent until migration 032 has been applied.
+  prev_month_spent_to_day?: number | null;
   typical_spent_to_date: number | null;
   // Absent until migration 031 has been applied.
   typical_normal_spent_to_date?: number | null;
-  prior_30d_net: number;
 };
 
 type MonthPace = {
@@ -34,12 +33,11 @@ type MonthPace = {
   spentToDate: number;
   /** The split-across-year share of those expenses. */
   splitSpentToDate: number;
-  netToDate: number;
-  prevMonthNetToDay: number | null;
+  /** The previous month's expenses, measured to the same day of month. */
+  prevMonthSpentToDay: number;
   typicalSpentToDate: number | null;
   /** The same, for normal (non-split) expenses only. */
   typicalNormalSpentToDate: number | null;
-  prior30dNet: number;
 };
 
 /** Row returned by `get_month_movers`. */
@@ -111,16 +109,13 @@ export function useMonthPace() {
         asOfDate: row.as_of_date,
         spentToDate: Number(row.spent_to_date) || 0,
         splitSpentToDate: Number(row.split_spent_to_date) || 0,
-        netToDate: Number(row.net_to_date) || 0,
-        prevMonthNetToDay:
-          row.prev_month_net_to_day === null ? null : Number(row.prev_month_net_to_day),
+        prevMonthSpentToDay: Number(row.prev_month_spent_to_day) || 0,
         typicalSpentToDate:
           row.typical_spent_to_date === null ? null : Number(row.typical_spent_to_date),
         typicalNormalSpentToDate:
           row.typical_normal_spent_to_date == null
             ? null
             : Number(row.typical_normal_spent_to_date),
-        prior30dNet: Number(row.prior_30d_net) || 0,
       };
     },
   });

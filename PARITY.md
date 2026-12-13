@@ -271,8 +271,8 @@ failing visibly.
 Both clients render the same two blocks, from the same RPCs:
 
 - **At a glance** — spent this month, the percentage against a typical month at
-  the same point, the categories driving the gap, the previous-month comparison
-  and the last 30 complete days. `get_month_pace` and `get_month_movers`.
+  the same point, the categories driving the gap, and spending against the previous
+  month to the same day. `get_month_pace` and `get_month_movers`.
 - **Net worth** — the fund total, its change this month, the oldest bank
   connection's sync date, and the anchored trend. `get_real_net_worth_series` plus
   `get_fund_balances`.
