@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { anchorDeltas } from '@/features/balance/balance-series';
+import { anchorDeltas, dayAfterSameDayEarlier } from '@/features/balance/balance-series';
 
 describe('anchorDeltas', () => {
   const buckets = [
@@ -36,5 +36,21 @@ describe('anchorDeltas', () => {
     assert.deepEqual(anchorDeltas([{ date: '2026-09-01', delta: 5 }], 100), [
       { date: '2026-09-01', balance: 100 },
     ]);
+  });
+});
+
+describe('dayAfterSameDayEarlier', () => {
+  it('steps back a month and a day forward', () => {
+    assert.equal(dayAfterSameDayEarlier('2026-12-13', 1), '2026-11-14');
+    assert.equal(dayAfterSameDayEarlier('2026-12-13', 12), '2025-12-14');
+  });
+
+  it('clamps to the last day of a shorter month', () => {
+    assert.equal(dayAfterSameDayEarlier('2026-03-31', 1), '2026-03-01');
+    assert.equal(dayAfterSameDayEarlier('2028-02-29', 12), '2027-03-01');
+  });
+
+  it('crosses year boundaries', () => {
+    assert.equal(dayAfterSameDayEarlier('2026-01-15', 1), '2025-12-16');
   });
 });

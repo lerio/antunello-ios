@@ -44,6 +44,9 @@ export const qk = {
   /** The anchored balance series for a chart time range. */
   anchored: (range: TimeRange) => [TX, 'anchored', range] as const,
 
+  /** Net worth change since the same day `monthsBack` months ago. */
+  netWorthChange: (monthsBack: number) => [TX, 'net-worth-change', monthsBack] as const,
+
   /** The current month's pace figures, from `get_month_pace`. */
   monthPace: () => [TX, 'month-pace'] as const,
 

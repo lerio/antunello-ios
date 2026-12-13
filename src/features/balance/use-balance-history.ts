@@ -1,7 +1,7 @@
 /**
  * The data behind the balance chart.
  *
- * The buckets come from the `get_net_worth_series` RPC, shared with the web
+ * The buckets come from the `get_real_net_worth_series` RPC, shared with the web
  * app, and are anchored to the Balance card's total here: the RPC returns each
  * bucket's change, so walking backwards from today's total makes the chart's
  * last point *be* the card's figure rather than merely near it.
@@ -39,7 +39,7 @@ async function fetchSeries(timeRange: TimeRange): Promise<{ date: string; delta:
   const userId = session?.user.id;
   if (!userId) return [];
 
-  const { data, error } = await supabase.rpc('get_net_worth_series', {
+  const { data, error } = await supabase.rpc('get_real_net_worth_series', {
     p_user_id: userId,
     // Any date identifies the window; "all" needs a concrete lower bound.
     p_from: getStartDateForTimeRange(timeRange) ?? '1900-01-01',

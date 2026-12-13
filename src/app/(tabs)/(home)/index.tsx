@@ -32,6 +32,7 @@ export default function HomeScreen() {
           qk.monthMovers(),
           // Every chart range at once, rather than the one on screen.
           [TX, 'anchored'],
+          [TX, 'net-worth-change'],
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       );
     } finally {

@@ -56,3 +56,24 @@ export function anchorDeltas(
 
   return points;
 }
+
+/**
+ * The day after the same calendar day `monthsBack` months before `today`,
+ * clamped to the target month's last day (31 Mar → 28 Feb).
+ *
+ * The net worth change since that day is the sum of every daily delta *after*
+ * it, so this is the first date to ask the series RPC for.
+ *
+ * @param today `YYYY-MM-DD` in the user's time zone.
+ * @param monthsBack 1 for last month, 12 for last year.
+ * @returns A `YYYY-MM-DD` date.
+ */
+export function dayAfterSameDayEarlier(today: string, monthsBack: number): string {
+  const [year, month, day] = today.split('-').map(Number);
+  const target = new Date(Date.UTC(year, month - 1 - monthsBack, 1));
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay) + 1);
+  return target.toISOString().split('T')[0];
+}

@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatCurrency } from '@/domain/currency';
 import { BalanceChart } from '@/features/balance/balance-chart';
+import { useNetWorthChange } from '@/features/balance/use-net-worth-change';
 import { useFundBalances } from '@/features/funds/use-fund-balances';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
 import { messageOf } from '@/lib/errors';
@@ -17,6 +18,30 @@ function todayLabel(): string {
     day: 'numeric',
     month: 'short',
   });
+}
+
+/** One "vs last month" style row: the signed change, green up and red down. */
+function ChangeRow({ label, monthsBack }: { label: string; monthsBack: number }) {
+  const { data, isLoading, error } = useNetWorthChange(monthsBack);
+
+  let value = '—';
+  let color: 'income' | 'expense' | 'text' = 'text';
+  if (!isLoading && !error && data !== undefined) {
+    const rounded = Math.round(data * 100) / 100;
+    value = `${rounded > 0 ? '+' : rounded < 0 ? '-' : ''}${formatCurrency(Math.abs(rounded), 'EUR')}`;
+    color = rounded > 0 ? 'income' : rounded < 0 ? 'expense' : 'text';
+  }
+
+  return (
+    <View style={styles.changeRow}>
+      <ThemedText themeColor="textSecondary" style={styles.changeLabel}>
+        {label}
+      </ThemedText>
+      <PrivacyValue themeColor={color} style={styles.changeValue}>
+        {value}
+      </PrivacyValue>
+    </View>
+  );
 }
 
 /**
@@ -70,6 +95,10 @@ export function NetWorthCard() {
               </ThemedText>
             </Pressable>
           </View>
+          <View style={styles.changes}>
+            <ChangeRow label="vs last month" monthsBack={1} />
+            <ChangeRow label="vs last year" monthsBack={12} />
+          </View>
         </>
       )}
 
@@ -122,6 +151,26 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     textDecorationLine: 'underline',
+  },
+  // Same type as the "Normal expenses" / "Split transactions" rows on the
+  // spent-this-month card.
+  changes: {
+    marginTop: Spacing.two,
+    gap: 2,
+  },
+  changeRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+  changeLabel: {
+    fontSize: 12,
+  },
+  changeValue: {
+    fontSize: 14,
+    fontWeight: '500',
+    fontVariant: ['tabular-nums'],
   },
   errorText: {
     fontSize: 13,

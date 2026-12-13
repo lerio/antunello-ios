@@ -137,6 +137,7 @@ export function invalidateAfterWrite(
     [TX, 'month'],
     [TX, 'year'],
     [TX, 'anchored'],
+    [TX, 'net-worth-change'],
     [TX, 'split-sources'],
     // Home's server-computed figures move with every write too.
     qk.monthPace(),

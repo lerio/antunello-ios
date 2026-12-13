@@ -2,7 +2,7 @@
  * Home's server-computed figures.
  *
  * All the arithmetic lives in the `get_month_pace`, `get_month_movers` and
- * `get_net_worth_series` RPCs, shared with the web app, so the two clients
+ * `get_real_net_worth_series` RPCs, shared with the web app, so the two clients
  * cannot disagree about a number. This file only passes the device's timezone
  * and maps the rows.
  */
