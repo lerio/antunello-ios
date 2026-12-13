@@ -12,7 +12,6 @@ export const Colors = {
   light: {
     text: '#0A0A0A',           // foreground: 0 0% 3.9%
     textSecondary: '#737373',  // muted-foreground: 0 0% 45.1%
-    textSecondary60: '#73737399', // 60% opacity for pace bar inline (web `bg-muted-foreground/60`)
     /** Chart line/fill — matches web `hsl(var(--foreground))`. */
     chartLine: '#0A0A0A',
     /** Page background — matches web body `bg-gray-50`. */
@@ -64,7 +63,6 @@ export const Colors = {
   dark: {
     text: '#FAFAFA',           // foreground: 0 0% 98%
     textSecondary: '#A3A3A3',  // muted-foreground: 0 0% 63.9%
-    textSecondary60: '#A3A3A399', // 60% opacity for pace bar inline (web `bg-muted-foreground/60`)
     /** Chart line/fill — matches web dark `hsl(var(--foreground))`. */
     chartLine: '#FAFAFA',
     /** Page background — matches web body `bg-gray-900`. */

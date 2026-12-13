@@ -23,6 +23,8 @@ type MonthPaceRow = {
   net_to_date: number;
   prev_month_net_to_day: number | null;
   typical_spent_to_date: number | null;
+  // Absent until migration 031 has been applied.
+  typical_normal_spent_to_date?: number | null;
   prior_30d_net: number;
 };
 
@@ -35,6 +37,8 @@ type MonthPace = {
   netToDate: number;
   prevMonthNetToDay: number | null;
   typicalSpentToDate: number | null;
+  /** The same, for normal (non-split) expenses only. */
+  typicalNormalSpentToDate: number | null;
   prior30dNet: number;
 };
 
@@ -112,6 +116,10 @@ export function useMonthPace() {
           row.prev_month_net_to_day === null ? null : Number(row.prev_month_net_to_day),
         typicalSpentToDate:
           row.typical_spent_to_date === null ? null : Number(row.typical_spent_to_date),
+        typicalNormalSpentToDate:
+          row.typical_normal_spent_to_date == null
+            ? null
+            : Number(row.typical_normal_spent_to_date),
         prior30dNet: Number(row.prior_30d_net) || 0,
       };
     },

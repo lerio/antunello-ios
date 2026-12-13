@@ -60,16 +60,17 @@ export function AtAGlanceCard() {
     mood === 'over' ? theme.expense : mood === 'under' ? theme.income : theme.textSecondary;
   const culprits = culpritsOf(movers);
 
-  // The bar reads left to right: spent so far, with a tick at the usual level.
-  // The 10% headroom keeps an over-spend visible instead of clipping at 100%.
-  const scale =
-    pace && usual !== null && usual > 0
-      ? Math.max(pace.spentToDate, usual) * 1.1
-      : 1;
-  const spentWidth = pace ? Math.min(100, (pace.spentToDate / scale) * 100) : 0;
-  const usualPosition =
-    usual !== null && usual > 0 ? Math.min(100, (usual / scale) * 100) : 0;
-  const usualLabelLeft = Math.min(94, Math.max(6, usualPosition));
+  const normalSpent = pace ? Math.max(0, pace.spentToDate - pace.splitSpentToDate) : 0;
+  const normalPercent = pace
+    ? percentageOverTypical(normalSpent, pace.typicalNormalSpentToDate)
+    : null;
+  const normalMood = moodOf(normalPercent);
+  const normalColor =
+    normalMood === 'over'
+      ? theme.expense
+      : normalMood === 'under'
+        ? theme.income
+        : theme.textSecondary;
 
   // Extra spending versus last month is bad news, so its colour rule is
   // inverted: positive is unfavourable here.
@@ -138,14 +139,41 @@ export function AtAGlanceCard() {
           </View>
           <View style={styles.breakdown}>
             <View style={styles.breakdownRow}>
-              <ThemedText themeColor="textSecondary" style={styles.breakdownLabel}>
-                Normal expenses
-              </ThemedText>
+              <View style={styles.breakdownValueGroup}>
+                <ThemedText themeColor="textSecondary" style={styles.breakdownLabel}>
+                  Normal expenses
+                </ThemedText>
+                {normalPercent !== null ? (
+                  <View
+                    accessible={!privacyEnabled}
+                    accessibilityLabel={
+                      normalMood === 'inline'
+                        ? 'Normal expenses in line with usual'
+                        : `Normal expenses ${Math.round(Math.abs(normalPercent))} percent ${
+                            normalMood === 'over' ? 'above' : 'below'
+                          } usual`
+                    }
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor:
+                          normalMood === 'over'
+                            ? theme.expense10
+                            : normalMood === 'under'
+                              ? theme.income10
+                              : theme.backgroundElement,
+                      },
+                    ]}>
+                    <PrivacyValue style={[styles.chipText, { color: normalColor }]}>
+                      {normalMood === 'inline'
+                        ? 'In line with usual'
+                        : `${arrow(normalPercent)} ${Math.round(Math.abs(normalPercent))}% vs usual`}
+                    </PrivacyValue>
+                  </View>
+                ) : null}
+              </View>
               <PrivacyValue style={styles.breakdownValue}>
-                {formatCurrency(
-                  Math.max(0, pace.spentToDate - pace.splitSpentToDate),
-                  'EUR',
-                )}
+                {formatCurrency(normalSpent, 'EUR')}
               </PrivacyValue>
             </View>
             <View style={styles.breakdownRow}>
@@ -157,34 +185,6 @@ export function AtAGlanceCard() {
               </PrivacyValue>
             </View>
           </View>
-
-          {hasPace ? (
-            <View style={styles.pace}>
-              <View style={[styles.paceTrack, { backgroundColor: theme.backgroundElement }]}>
-                <View
-                  style={[
-                    styles.paceFill,
-                    {
-                      width: `${spentWidth}%`,
-                      backgroundColor:
-                        mood === 'inline' ? theme.textSecondary60 : moodColor,
-                    },
-                  ]}
-                />
-                <View
-                  style={[
-                    styles.paceTick,
-                    { left: `${usualPosition}%`, backgroundColor: theme.textSecondary },
-                  ]}
-                />
-              </View>
-              <ThemedText
-                themeColor="textSecondary"
-                style={[styles.paceLabel, { left: `${usualLabelLeft}%` }]}>
-                usual
-              </ThemedText>
-            </View>
-          ) : null}
 
           {detailOpen ? (
             <>
@@ -323,37 +323,15 @@ const styles = StyleSheet.create({
   breakdownLabel: {
     fontSize: 12,
   },
+  breakdownValueGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
   breakdownValue: {
     fontSize: 14,
     fontWeight: '500',
     fontVariant: ['tabular-nums'],
-  },
-  pace: {
-    marginTop: Spacing.one,
-    paddingBottom: Spacing.four,
-  },
-  paceTrack: {
-    height: 6,
-    borderRadius: 3,
-  },
-  paceFill: {
-    height: 6,
-    borderRadius: 3,
-  },
-  paceTick: {
-    position: 'absolute',
-    top: -4,
-    width: 2,
-    height: 14,
-    borderRadius: 1,
-    marginLeft: -1,
-  },
-  paceLabel: {
-    position: 'absolute',
-    top: 12,
-    marginLeft: -12,
-    fontSize: 10,
-    lineHeight: 12,
   },
   drivers: {
     marginTop: Spacing.one,
