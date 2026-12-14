@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
-import { BottomTabInset, Layout, Spacing } from '@/constants/theme';
+import { Layout } from '@/constants/theme';
 import { AtAGlanceCard } from '@/features/home/at-a-glance-card';
 import { NetWorthCard } from '@/features/home/net-worth-card';
 import { TX, qk } from '@/lib/query-keys';
@@ -46,7 +46,10 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: BottomTabInset + insets.bottom + Spacing.three },
+          // `insets.bottom` already includes the native tab bar inside a tab
+          // screen, so the last card ends the same distance above it as the
+          // first starts below the header.
+          { paddingBottom: insets.bottom + Layout.pageTop },
         ]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
         <NetWorthCard />

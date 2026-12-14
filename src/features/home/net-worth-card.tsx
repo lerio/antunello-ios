@@ -89,9 +89,9 @@ export function NetWorthCard() {
               onPress={() => router.push('/funds')}
               hitSlop={8}
               accessibilityRole="link"
-              accessibilityLabel="Check funds">
-              <ThemedText themeColor="tint" style={styles.checkFunds}>
-                Check funds
+              accessibilityLabel="View funds">
+              <ThemedText themeColor="tint" style={styles.viewFunds}>
+                View funds
               </ThemedText>
             </Pressable>
           </View>
@@ -141,13 +141,14 @@ const styles = StyleSheet.create({
   asOfRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: Spacing.two,
     marginTop: Spacing.one,
   },
   asOf: {
     fontSize: 12,
   },
-  checkFunds: {
+  viewFunds: {
     fontSize: 12,
     fontWeight: '600',
     textDecorationLine: 'underline',

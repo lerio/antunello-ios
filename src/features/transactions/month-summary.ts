@@ -26,6 +26,10 @@ export type MonthComparison = {
   /** Null when the previous month has no balance to compare against. */
   percentage: number | null;
   referenceValue: number;
+  /** Current minus previous balance over the same window; positive is better. */
+  delta: number;
+  /** The previous-month days compared, e.g. `Nov 1–14`. */
+  window: string;
 };
 
 export type MonthSummary = {
@@ -47,6 +51,12 @@ const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'S
 
 export function getPreviousMonth(year: number, month: number): { year: number; month: number } {
   return month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+}
+
+function previousMonthWindowLabel(year: number, month: number, cutoffDay: number): string {
+  const name = MONTH_LABELS[month - 1];
+  const day = Math.min(cutoffDay, new Date(year, month, 0).getDate());
+  return `${name.charAt(0)}${name.slice(1).toLowerCase()} 1–${day}`;
 }
 
 export function formatPreviousMonthLabel(
@@ -212,5 +222,7 @@ function computeComparison({
     label: formatPreviousMonthLabel(year, previous.year, previous.month),
     percentage: percentageChange(currentBalance, previousBalance),
     referenceValue: previousBalance,
+    delta: currentBalance - previousBalance,
+    window: previousMonthWindowLabel(previous.year, previous.month, cutoffDay),
   };
 }

@@ -136,6 +136,7 @@ describe('month summary', () => {
     assert.equal(summary.comparison?.label, 'VS APR');
     assert.equal(summary.comparison?.referenceValue, -100);
     assert.equal(summary.comparison?.percentage, 50);
+    assert.equal(summary.comparison?.delta, 50);
   });
 
   it('has no comparison for a future month or a zero baseline', () => {

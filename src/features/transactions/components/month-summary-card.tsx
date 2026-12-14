@@ -35,8 +35,8 @@ function periodTitle(year: number, month: number): string {
  *
  * The hero is income minus expenses, signed and coloured by sign; the split
  * total and its not-yet-visible remainder sit under it in the home card's
- * row style. Expanding reveals the previous-month comparison, then Income and
- * Expenses (each expandable into categories) and the hidden total. Every figure
+ * row style. Expanding reveals Income and Expenses (each expandable into
+ * categories), the hidden total, then the previous-month comparison. Every figure
  * is an aggregate, so privacy mode covers all of them.
  */
 export function MonthSummaryCard({ summary, year, month }: MonthSummaryCardProps) {
@@ -99,43 +99,7 @@ export function MonthSummaryCard({ summary, year, month }: MonthSummaryCardProps
       ) : null}
 
       {expanded ? (
-        <View style={[styles.body, { borderTopColor: theme.separator }]}>
-          {comparison ? (
-            <View style={styles.comparisonRow}>
-              <ThemedText themeColor="textSecondary" style={styles.comparisonLabel}>
-                {comparison.label}
-              </ThemedText>
-              {comparison.percentage === null ? (
-                <ThemedText themeColor="textSecondary">—</ThemedText>
-              ) : (
-                <View style={styles.comparisonValue}>
-                  <PrivacyValue
-                    style={[
-                      styles.comparisonPercent,
-                      {
-                        color:
-                          comparison.percentage > 0
-                            ? theme.income
-                            : comparison.percentage < 0
-                              ? theme.expense
-                              : theme.textSecondary,
-                      },
-                    ]}>
-                    {`${comparison.percentage > 0 ? '+' : comparison.percentage < 0 ? '-' : ''}${Math.abs(
-                      comparison.percentage,
-                    ).toFixed(2)}%`}
-                  </PrivacyValue>
-                  <PrivacyValue themeColor="textSecondary" style={styles.comparisonReference}>
-                    {`(${comparison.referenceValue < 0 ? '-' : ''}${formatCurrency(
-                      Math.abs(comparison.referenceValue),
-                      'EUR',
-                    )})`}
-                  </PrivacyValue>
-                </View>
-              )}
-            </View>
-          ) : null}
-
+        <View>
           <CollapsibleTotal
             label="Income"
             total={summary.incomeTotal}
@@ -163,6 +127,31 @@ export function MonthSummaryCard({ summary, year, month }: MonthSummaryCardProps
               </ThemedText>
               <PrivacyValue themeColor="textSecondary" style={styles.categoryAmount}>
                 {formatCurrency(summary.hiddenExpenseTotal, 'EUR')}
+              </PrivacyValue>
+            </View>
+          ) : null}
+
+          {comparison ? (
+            <View style={styles.comparisonRow}>
+              <ThemedText themeColor="textSecondary" style={styles.comparisonLabel}>
+                {`Net vs ${comparison.window}`}
+              </ThemedText>
+              <PrivacyValue
+                style={[
+                  styles.comparisonPercent,
+                  {
+                    color:
+                      comparison.delta > 0
+                        ? theme.income
+                        : comparison.delta < 0
+                          ? theme.expense
+                          : theme.textSecondary,
+                  },
+                ]}>
+                {`${comparison.delta > 0 ? '▲' : comparison.delta < 0 ? '▼' : '–'} ${formatCurrency(
+                  Math.abs(comparison.delta),
+                  'EUR',
+                )}`}
               </PrivacyValue>
             </View>
           ) : null}
@@ -201,22 +190,23 @@ function CollapsibleTotal({
         accessibilityRole={canOpen ? 'button' : undefined}
         accessibilityState={{ expanded: open }}
         style={styles.groupRow}>
-        <View style={styles.leading} />
+        <View style={styles.leading}>
+          {canOpen ? (
+            <SymbolView
+              name={open ? 'chevron.up' : 'chevron.down'}
+              size={10}
+              tintColor={theme.textSecondary}
+            />
+          ) : null}
+        </View>
         <ThemedText style={styles.groupLabel}>{label}</ThemedText>
-        {canOpen ? (
-          <SymbolView
-            name={open ? 'chevron.up' : 'chevron.down'}
-            size={10}
-            tintColor={theme.textSecondary}
-          />
-        ) : null}
         <View style={styles.spacer} />
         <PrivacyValue
           style={[
             styles.groupAmount,
             { color: isIncome ? theme.income : theme.expense },
           ]}>
-          {`${isIncome ? '+' : ''}${formatCurrency(total, 'EUR')}`}
+          {formatCurrency(total, 'EUR')}
         </PrivacyValue>
       </Pressable>
 
@@ -238,7 +228,7 @@ function CollapsibleTotal({
                   styles.categoryAmount,
                   { color: isIncome ? theme.income : theme.expense },
                 ]}>
-                {`${isIncome ? '+' : ''}${formatCurrency(categoryTotal, 'EUR')}`}
+                {formatCurrency(categoryTotal, 'EUR')}
               </PrivacyValue>
             </View>
           ))
@@ -293,10 +283,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
-  body: {
-    paddingTop: Spacing.two,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
   comparisonRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -305,20 +291,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
   },
   comparisonLabel: {
+    flex: 1,
     fontSize: 12,
-  },
-  comparisonValue: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: Spacing.one,
   },
   comparisonPercent: {
     fontSize: 14,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-  },
-  comparisonReference: {
-    fontSize: 12,
+    fontWeight: '500',
     fontVariant: ['tabular-nums'],
   },
   groupRow: {
