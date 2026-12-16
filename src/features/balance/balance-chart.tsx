@@ -17,12 +17,15 @@ import { Radius, Spacing } from '@/constants/theme';
 import { formatCurrency } from '@/domain/currency';
 import { niceTicks, xTickIndices } from '@/features/balance/chart-ticks';
 import { useBalanceHistory } from '@/features/balance/use-balance-history';
+import { pinPoint, sameDayEarlier } from '@/features/balance/balance-series';
+import { localToday, useNetWorthChange } from '@/features/balance/use-net-worth-change';
 import { usePrivacy } from '@/features/privacy/privacy-provider';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
 import { useTheme } from '@/hooks/use-theme';
 import { formatAxisDate } from '@/lib/axis-date';
 import { messageOf } from '@/lib/errors';
 import type { TimeRange } from '@/lib/query-keys';
+import { deviceTimeZone } from '@/lib/time-zone';
 
 const RANGES: readonly { value: TimeRange; label: string }[] = [
   { value: '1m', label: '1M' },
@@ -42,6 +45,13 @@ const RANGE_ACCESSIBILITY: Record<TimeRange, string> = {
 /** Web `ResponsiveContainer height={240}`. */
 const CHART_HEIGHT = 240;
 
+/** Horizontal markers, told apart by dash pattern. An empty one is solid. */
+export const REFERENCE_DASHES = {
+  now: [],
+  lastMonth: [8, 4],
+  lastYear: [2, 3],
+} as const;
+
 type BalanceChartProps = {
   /** The Balance card's total. The series' last point is set to it. */
   anchor: number;
@@ -53,15 +63,52 @@ type BalanceChartProps = {
  * Balance over time, anchored to the Balance card.
  *
  * The last point *is* the card's total rather than an independently computed
- * figure that happens to be near it — see `balance-series.ts`. One line, no
- * overlay: the series is a single running balance.
+ * figure that happens to be near it — see `balance-series.ts`. The series is a
+ * single running balance. On 1Y, flat markers cross it for net worth now, a
+ * month ago and a year ago.
  */
 export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
   const theme = useTheme();
   const { enabled: privacyEnabled } = usePrivacy();
   const [timeRange, setTimeRange] = useState<TimeRange>('1y');
 
-  const { points, isLoading, error } = useBalanceHistory(timeRange, anchor);
+  const { points: history, isLoading, error } = useBalanceHistory(timeRange, anchor);
+
+  // Past net worth is today's total minus the change since then, so these
+  // lines agree with the "vs last month" and "vs last year" rows.
+  const { data: monthChange } = useNetWorthChange(1);
+  const { data: yearChange } = useNetWorthChange(12);
+  const references = useMemo(() => {
+    if (timeRange !== '1y') return [];
+    const lines: { key: string; dash: readonly number[]; value: number }[] = [
+      { key: 'now', dash: REFERENCE_DASHES.now, value: anchor },
+    ];
+    if (monthChange !== undefined) {
+      lines.push({ key: 'lastMonth', dash: REFERENCE_DASHES.lastMonth, value: anchor - monthChange });
+    }
+    if (yearChange !== undefined) {
+      lines.push({ key: 'lastYear', dash: REFERENCE_DASHES.lastYear, value: anchor - yearChange });
+    }
+    return lines;
+  }, [timeRange, anchor, monthChange, yearChange]);
+
+  // On 1Y only, dot the curve a month and a year back. `markers` are the
+  // indices of those points.
+  const { points, markers } = useMemo(() => {
+    let pinned = history;
+    const indices: number[] = [];
+    if (timeRange === '1y') {
+      const today = localToday(deviceTimeZone());
+      for (const [monthsBack, change] of [[1, monthChange], [12, yearChange]] as const) {
+        if (change === undefined) continue;
+        const result = pinPoint(pinned, sameDayEarlier(today, monthsBack), anchor - change);
+        if (result.index < 0) continue;
+        pinned = result.points;
+        indices.push(result.index);
+      }
+    }
+    return { points: pinned, markers: indices };
+  }, [history, timeRange, anchor, monthChange, yearChange]);
 
   // victory needs a numeric x; the dates are looked up by index when labelling.
   const data = useMemo(
@@ -75,9 +122,13 @@ export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
   );
   const yTicks = useMemo(() => {
     if (points.length === 0) return [];
-    const balances = points.map((point) => point.balance);
-    return niceTicks(Math.min(...balances), Math.max(...balances));
-  }, [points]);
+    // The axis must reach the reference lines even outside the curve's values.
+    const values = [
+      ...points.map((point) => point.balance),
+      ...references.map((line) => line.value),
+    ];
+    return niceTicks(Math.min(...values), Math.max(...values));
+  }, [points, references]);
   const yDomain: [number, number] | undefined =
     yTicks.length > 1 ? [yTicks[0], yTicks[yTicks.length - 1]] : undefined;
   // Without an explicit x domain victory spans only the first to the last x
@@ -266,12 +317,31 @@ export function BalanceChart({ anchor, embedded = false }: BalanceChartProps) {
                     colors={[`${theme.chartLine}14`, `${theme.chartLine}00`]}
                   />
                 </Area>
+                {references.map((line) => (
+                  <SkiaLine
+                    key={line.key}
+                    p1={vec(chartBounds.left, yScale(line.value))}
+                    p2={vec(chartBounds.right, yScale(line.value))}
+                    color={theme.textSecondary}
+                    strokeWidth={1}>
+                    {line.dash.length > 0 ? <DashPathEffect intervals={[...line.dash]} /> : null}
+                  </SkiaLine>
+                ))}
                 <Line
                   points={chartPoints.balance}
                   color={theme.chartLine}
                   strokeWidth={2}
                   curveType="monotoneX"
                 />
+                {markers.map((index) => (
+                  <Circle
+                    key={index}
+                    cx={chartPoints.balance[index]?.x ?? 0}
+                    cy={chartPoints.balance[index]?.y ?? 0}
+                    r={3}
+                    color={theme.chartLine}
+                  />
+                ))}
                 {pressedIndex === null ? (
                   <Circle
                     cx={chartPoints.balance[chartPoints.balance.length - 1]?.x ?? 0}

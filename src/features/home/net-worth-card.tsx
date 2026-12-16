@@ -1,3 +1,4 @@
+import { Canvas, DashPathEffect, Line as SkiaLine, vec } from '@shopify/react-native-skia';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -6,10 +7,11 @@ import { Card, CardToggle } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatCurrency } from '@/domain/currency';
-import { BalanceChart } from '@/features/balance/balance-chart';
+import { BalanceChart, REFERENCE_DASHES } from '@/features/balance/balance-chart';
 import { useNetWorthChange } from '@/features/balance/use-net-worth-change';
 import { useFundBalances } from '@/features/funds/use-fund-balances';
 import { PrivacyValue } from '@/features/privacy/privacy-value';
+import { useTheme } from '@/hooks/use-theme';
 import { messageOf } from '@/lib/errors';
 
 /** Today as `20 Oct`, the same shape the web app uses. */
@@ -21,7 +23,17 @@ function todayLabel(): string {
 }
 
 /** One "vs last month" style row: the signed change, green up and red down. */
-function ChangeRow({ label, monthsBack }: { label: string; monthsBack: number }) {
+function ChangeRow({
+  label,
+  monthsBack,
+  dash,
+}: {
+  label: string;
+  monthsBack: number;
+  /** Dash pattern of this row's line on the chart. */
+  dash: readonly number[];
+}) {
+  const theme = useTheme();
   const { data, isLoading, error } = useNetWorthChange(monthsBack);
 
   let value = '—';
@@ -34,9 +46,16 @@ function ChangeRow({ label, monthsBack }: { label: string; monthsBack: number })
 
   return (
     <View style={styles.changeRow}>
-      <ThemedText themeColor="textSecondary" style={styles.changeLabel}>
-        {label}
-      </ThemedText>
+      <View style={styles.changeKey}>
+        <ThemedText themeColor="textSecondary" style={styles.changeLabel}>
+          {label}
+        </ThemedText>
+        <Canvas style={styles.swatch}>
+          <SkiaLine p1={vec(0, 1)} p2={vec(20, 1)} color={theme.textSecondary} strokeWidth={1}>
+            <DashPathEffect intervals={[...dash]} />
+          </SkiaLine>
+        </Canvas>
+      </View>
       <PrivacyValue themeColor={color} style={styles.changeValue}>
         {value}
       </PrivacyValue>
@@ -96,8 +115,8 @@ export function NetWorthCard() {
             </Pressable>
           </View>
           <View style={styles.changes}>
-            <ChangeRow label="vs last month" monthsBack={1} />
-            <ChangeRow label="vs last year" monthsBack={12} />
+            <ChangeRow label="vs last month" monthsBack={1} dash={REFERENCE_DASHES.lastMonth} />
+            <ChangeRow label="vs last year" monthsBack={12} dash={REFERENCE_DASHES.lastYear} />
           </View>
         </>
       )}
@@ -161,9 +180,18 @@ const styles = StyleSheet.create({
   },
   changeRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.two,
+  },
+  changeKey: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  swatch: {
+    width: 20,
+    height: 2,
   },
   changeLabel: {
     fontSize: 12,

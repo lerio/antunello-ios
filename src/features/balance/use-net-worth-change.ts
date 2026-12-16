@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { deviceTimeZone } from '@/lib/time-zone';
 
 /** Today's local date as `YYYY-MM-DD`. */
-function localToday(timeZone: string): string {
+export function localToday(timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',

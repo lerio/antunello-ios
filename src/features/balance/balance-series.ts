@@ -77,3 +77,38 @@ export function dayAfterSameDayEarlier(today: string, monthsBack: number): strin
   target.setUTCDate(Math.min(day, lastDay) + 1);
   return target.toISOString().split('T')[0];
 }
+
+/**
+ * The same calendar day `monthsBack` months before `today`, clamped like
+ * `dayAfterSameDayEarlier`.
+ */
+export function sameDayEarlier(today: string, monthsBack: number): string {
+  const next = new Date(`${dayAfterSameDayEarlier(today, monthsBack)}T00:00:00.000Z`);
+  next.setUTCDate(next.getUTCDate() - 1);
+  return next.toISOString().split('T')[0];
+}
+
+/**
+ * Moves the point covering `date` onto that exact day and balance.
+ *
+ * A weekly point carries its week's closing balance, so a marker for a single
+ * day would otherwise sit off the curve. A `date` up to a week before the first
+ * point takes the first point, since the series can start just after it.
+ *
+ * @returns The new series and the moved point's index, or -1 if none covers it.
+ */
+export function pinPoint(
+  points: readonly AnchoredDataPoint[],
+  date: string,
+  balance: number,
+): { points: AnchoredDataPoint[]; index: number } {
+  let index = points.findLastIndex((point) => point.date <= date);
+  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  if (index < 0 && points.length > 0 && Date.parse(points[0].date) - Date.parse(date) <= weekMs) {
+    index = 0;
+  }
+
+  const pinned = [...points];
+  if (index >= 0) pinned[index] = { date, balance };
+  return { points: pinned, index };
+}

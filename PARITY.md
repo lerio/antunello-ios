@@ -291,7 +291,10 @@ web.
 Feature parity, not pixel parity. The trend's defining property is kept — the
 last point equals the fund total by construction, because the buckets arrive as
 deltas and are walked backwards from it. The split-adjusted overlay is gone on
-both clients; the series is a single line. Grid lines, exact tick placement and
+both clients; the series is a single line. On 1Y, flat markers cross it for net
+worth now, a month ago and a year ago (today's total minus
+`get_net_worth_change_since`), and the last two are also dotted on the curve.
+Grid lines, exact tick placement and
 animation timing differ.
 
 ### The filter's 500-row cap is kept, but reported
