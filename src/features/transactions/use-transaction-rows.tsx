@@ -7,6 +7,7 @@ import {
   TransactionRowCard,
 } from '@/features/transactions/components/transaction-row';
 import { isOptimisticId } from '@/features/transactions/mutations';
+import type { DaySection } from '@/features/transactions/group-by-day';
 
 /**
  * The three things a transaction row can navigate to.
@@ -60,7 +61,7 @@ export function useTransactionRowNavigation() {
     }: {
       item: Transaction;
       index: number;
-      section: { data: readonly Transaction[] };
+      section: DaySection;
     }) => (
       <TransactionRowCard
         first={index === 0}

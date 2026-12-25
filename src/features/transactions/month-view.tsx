@@ -26,7 +26,7 @@ import { ActivityControls } from '@/features/transactions/components/activity-co
 import { DayHeader } from '@/features/transactions/components/day-header';
 import { MonthStrip } from '@/features/transactions/components/month-strip';
 import { MonthSummaryCard } from '@/features/transactions/components/month-summary-card';
-import type { DayGroup } from '@/features/transactions/group-by-day';
+import type { DaySection } from '@/features/transactions/group-by-day';
 import { usePrefetchAdjacentMonths } from '@/features/transactions/use-adjacent-prefetch';
 import {
   findMonthIndex,
@@ -77,7 +77,7 @@ export function MonthView() {
   // and its transactions are flattened into one object.
   const sections = useMemo(() => days.map((day) => ({ ...day, data: day.transactions })), [days]);
 
-  const listRef = useRef<SectionList<Transaction, DayGroup>>(null);
+  const listRef = useRef<SectionList<Transaction, DaySection>>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -98,7 +98,7 @@ export function MonthView() {
   const { renderItem } = useTransactionRowNavigation();
 
   const renderSectionHeader = useCallback(
-    ({ section }: { section: DayGroup }) => <DayHeader day={section} />,
+    ({ section }: { section: DaySection }) => <DayHeader day={section} />,
     [],
   );
 
@@ -147,7 +147,7 @@ export function MonthView() {
           ListHeaderComponent={
             summary && !isError ? (
               <MonthSummaryCard summary={summary} year={year} month={month} />
-            ) : null
+            ) : undefined
           }
           refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}
           ListEmptyComponent={

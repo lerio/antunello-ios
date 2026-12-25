@@ -57,7 +57,9 @@ export function FundsView() {
           styles.content,
           { paddingBottom: BottomTabInset + insets.bottom + Spacing.three },
         ]}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}>
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={async () => {
+          await refetch();
+        }} />}>
         {isLoading ? (
           <ActivityIndicator style={styles.loading} />
         ) : isError ? (

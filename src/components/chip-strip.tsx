@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -57,7 +64,7 @@ export function ChipStrip({
   accessibilityLabel,
 }: ChipStripProps) {
   const theme = useTheme();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { width: screenWidth } = useWindowDimensions();
 
   const sidePadding = Math.max(0, screenWidth / 2 - ITEM_WIDTH / 2);

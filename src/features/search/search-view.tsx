@@ -8,6 +8,7 @@ import {
   SectionList,
   StyleSheet,
   TextInput,
+  type TextInputInstance,
   View,
 } from 'react-native';
 
@@ -27,7 +28,7 @@ import { useFilteredTransactions } from '@/features/filter/use-filtered-transact
 import { SearchSummary } from '@/features/search/components/search-summary';
 import { DayHeader } from '@/features/transactions/components/day-header';
 import { useTransactionRowNavigation } from '@/features/transactions/use-transaction-rows';
-import { groupTransactionsByDay, type DayGroup } from '@/features/transactions/group-by-day';
+import { groupTransactionsByDay, type DaySection } from '@/features/transactions/group-by-day';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
@@ -45,7 +46,7 @@ export function SearchView() {
   const theme = useTheme();
   const params = useLocalSearchParams<{ filters?: string }>();
   const initialFiltersOpen = params.filters === '1';
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const [query, setQuery] = useState('');
   const [criteria, setCriteria] = useState<FilterCriteria>(initialFilterCriteria);
@@ -77,7 +78,7 @@ export function SearchView() {
 
   const showYear = criteria.year === null;
   const renderSectionHeader = useCallback(
-    ({ section }: { section: DayGroup }) => <DayHeader day={section} showYear={showYear} />,
+    ({ section }: { section: DaySection }) => <DayHeader day={section} showYear={showYear} />,
     [showYear],
   );
 
@@ -148,7 +149,7 @@ export function SearchView() {
               <SearchSummary transactions={results} />
               {truncated ? <TruncatedNotice /> : null}
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <SearchPlaceholder

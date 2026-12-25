@@ -43,7 +43,7 @@
       ],
       "expo-sqlite",
       "@react-native-community/datetimepicker",
-      "./plugins/with-ios-scene-lifecycle"
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

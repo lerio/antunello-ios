@@ -93,3 +93,6 @@ export function groupTransactionsByDay(
 
   return [...groups.values()];
 }
+
+/** A day as `SectionList` takes it: each section carries its own `data`. */
+export type DaySection = DayGroup & { data: readonly Transaction[] };
