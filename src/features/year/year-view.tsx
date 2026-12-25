@@ -45,8 +45,6 @@ export function YearView({ year, onSelectYear }: YearViewProps) {
   usePrefetchAdjacentYears(year, !isLoading && !isError);
 
   const selectedIndex = findYearIndex(years, year);
-  const balance = totals.incomeTotal - totals.expenseTotal;
-  const previousBalance = previousTotals.incomeTotal - previousTotals.expenseTotal;
 
   const now = new Date();
   const isCurrentYear = year === now.getFullYear();
@@ -125,26 +123,18 @@ export function YearView({ year, onSelectYear }: YearViewProps) {
                 label="Income"
                 total={totals.incomeTotal}
                 previousTotal={previousTotals.incomeTotal}
+                previousYear={year - 1}
                 months={monthsCovered}
                 color={theme.income}
+                risingIsGood
               />
               <SummaryRow
                 label="Expenses"
                 total={totals.expenseTotal}
                 previousTotal={previousTotals.expenseTotal}
+                previousYear={year - 1}
                 months={monthsCovered}
                 color={theme.expense}
-              />
-
-              <View style={[styles.divider, { backgroundColor: theme.separator }]} />
-
-              <SummaryRow
-                label="Balance"
-                total={balance}
-                previousTotal={previousBalance}
-                months={monthsCovered}
-                color={balance >= 0 ? theme.income : theme.expense}
-                emphasise
               />
 
               {totals.hiddenExpenseTotal > 0 ? (
@@ -168,16 +158,18 @@ function SummaryRow({
   label,
   total,
   previousTotal,
+  previousYear,
   months,
   color,
-  emphasise,
+  risingIsGood = false,
 }: {
   label: string;
   total: number;
   previousTotal: number;
+  previousYear: number;
   months: number;
   color: string;
-  emphasise?: boolean;
+  risingIsGood?: boolean;
 }) {
   const average = getMonthlyAverage(total, months);
   const change = getDifferenceFromPreviousYear(total, previousTotal, months);
@@ -186,7 +178,7 @@ function SummaryRow({
   return (
     <View style={styles.summaryRow}>
       <View style={styles.summaryLabel}>
-        <ThemedText themeColor={emphasise ? 'text' : 'textSecondary'} style={styles.rowLabel}>
+        <ThemedText themeColor="textSecondary" style={styles.rowLabel}>
           {label}
         </ThemedText>
         {/* One string, not two adjacent expressions: `PrivacyValue` takes a
@@ -201,7 +193,12 @@ function SummaryRow({
         <PrivacyValue style={[styles.total, { color }]} numberOfLines={1}>
           {formatCurrency(total, 'EUR')}
         </PrivacyValue>
-        <ChangeLabel change={change} percent={percent} />
+        <ChangeLabel
+          change={change}
+          percent={percent}
+          previousYear={previousYear}
+          risingIsGood={risingIsGood}
+        />
       </View>
     </View>
   );
@@ -213,7 +210,17 @@ function SummaryRow({
  * Below a euro a month the difference is noise, so it shows as a dash — as does
  * a comparison with no baseline.
  */
-function ChangeLabel({ change, percent }: { change: number; percent: number | null }) {
+function ChangeLabel({
+  change,
+  percent,
+  previousYear,
+  risingIsGood,
+}: {
+  change: number;
+  percent: number | null;
+  previousYear: number;
+  risingIsGood: boolean;
+}) {
   const theme = useTheme();
 
   if (percent === null || Math.abs(change) < 1) {
@@ -229,9 +236,9 @@ function ChangeLabel({ change, percent }: { change: number; percent: number | nu
   const rising = change > 0;
   return (
     <ThemedText
-      style={[styles.change, { color: rising ? theme.income : theme.expense }]}
+      style={[styles.change, { color: rising === risingIsGood ? theme.income : theme.expense }]}
       numberOfLines={1}>
-      {`${rising ? '+' : ''}${change.toFixed(0)}/mo`}
+      {`${rising ? '+' : ''}${formatCurrency(change, 'EUR')}/mo vs ${previousYear}`}
     </ThemedText>
   );
 }
@@ -378,10 +385,6 @@ const styles = StyleSheet.create({
   change: {
     fontSize: 12,
     fontVariant: ['tabular-nums'],
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    marginVertical: Spacing.two,
   },
   hiddenNote: {
     fontSize: 12,
