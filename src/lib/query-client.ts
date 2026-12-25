@@ -2,7 +2,7 @@
  * The TanStack Query client and its disk persistence.
  *
  * The web app layers four separate caches — SWR, a 24-hour localStorage blob, an
- * in-memory LRU, and a 15-second fingerprint poller. All four exist to give a
+ * in-memory LRU, and a 15-second change poller. All four exist to give a
  * browser the behaviour TanStack Query provides natively, so none of them are
  * ported here.
  *
@@ -54,7 +54,7 @@ focusManager.setEventListener((handleFocus) => {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Short, because the fingerprint poll and pull-to-refresh are the
+      // Short, because the change poll and pull-to-refresh are the
       // intended ways to pick up remote changes rather than passive staleness.
       staleTime: 30_000,
       // Kept for a day so a cold start renders the last session's data
@@ -66,8 +66,8 @@ export const queryClient = new QueryClient({
       retry: (count, error) => !isClientError(error) && count < 2,
       retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
       // Meaningful only because of the focus-manager wiring below. Returning to
-      // the app is otherwise invisible to React Query, and with no Realtime and
-      // no polling it is the only passive way remote changes arrive.
+      // the app is otherwise invisible to React Query. The change poll covers
+      // other devices' transactions; this covers everything else.
       refetchOnWindowFocus: true,
       // Unlike the web app, which disabled this for iOS Safari tab-wake
       // reasons that do not exist natively.

@@ -87,6 +87,9 @@ export const DOMAIN_MAP = [
   // (`1.234,56 €`), so the web app does not show `€1,234.56`. Vendored so both
   // apps agree on how money looks, rather than letting the platform decide.
   { upstream: 'utils/currency.ts', local: 'currency.ts', parity: 'exact' },
+  // Which changes count as another device's. Vendored so both apps answer the
+  // same way; the queries and the reaction stay in each app.
+  { upstream: 'utils/change-watcher.ts', local: 'change-watcher.ts', parity: 'exact' },
 ];
 
 /** Marker line that identifies a file as vendored and locates its header. */

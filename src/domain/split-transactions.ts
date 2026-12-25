@@ -1,7 +1,7 @@
 /**
  * @vendored-from antunello-app:utils/split-transactions.ts
  * @upstream-sha256 ea0d72bd9a81bef480dd9a17151a966f7685d5d61521763b99376a5f33db39ab
- * @vendored-on 2026-12-04
+ * @vendored-on 2026-12-25
  * @parity exact
  * @divergences none
  *

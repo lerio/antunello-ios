@@ -12,12 +12,12 @@ import { useTheme } from '@/hooks/use-theme';
 const AUTO_DISMISS_MS = 6_000;
 
 /**
- * "N new transactions available", shown when another device changed the data.
+ * The notice that another device changed the data.
  *
- * The data has already been refetched in place by the time this appears, so it
- * is only a cue — there is nothing to tap but the banner itself, which dismisses
- * it. It sits over the top of the app rather than in any one screen, since the
- * change can arrive wherever the user happens to be.
+ * The data is already being refetched in place when this appears, so it is only
+ * a cue — there is nothing to tap but the banner itself, which dismisses it. It
+ * sits over the top of the app rather than in any one screen, since the change
+ * can arrive wherever the user happens to be.
  */
 export function RemoteChangeBanner() {
   const { message, dismiss } = useRemoteChanges();

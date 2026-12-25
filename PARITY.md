@@ -197,15 +197,15 @@ The web app's `/` landing page is absent too: this app opens to sign-in or Home.
 
 ### Refresh model
 
-The web app polls a `(count, last-updated_at)` fingerprint every 15 seconds,
-refetches the visible data in place and shows an update banner. This app does the
-same (`features/sync`): the same fingerprint every 15 seconds while foregrounded,
-a refetch in place, and a banner that dismisses itself after six seconds or on a
-tap, rather than staying until dismissed. Its own writes are ignored via a local
-write counter, the equivalent of the web app's `recordLocalMutation`. It also
-refreshes on foreground and on pull-to-refresh. Supabase Realtime is deliberately
-unused — the web app removed it for performance, and on iOS a backgrounded socket
-drops silently.
+Both apps behave the same. A database trigger logs every transaction write with
+the writer's `x-client-id` (web migration 034), and each app polls that log every
+15 seconds while in use. The vendored `change-watcher` decides what the rows
+mean: this instance's writes are ignored, another device's are refetched in place
+and announced (a toast on the web, a self-dismissing banner here), and changes
+found on returning to the app are refetched without a notice. This app also
+refetches stale queries on foreground and on pull-to-refresh. Supabase Realtime
+is deliberately unused — the web app removed it for performance, and on iOS a
+backgrounded socket drops silently.
 
 ### Privacy mode redacts instead of blurring
 

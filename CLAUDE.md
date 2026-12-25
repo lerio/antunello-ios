@@ -319,7 +319,8 @@ file.
 - **`Intl` is not fully trustworthy under Hermes.** `src/lib/runtime-check.ts`
   verifies currency precision at startup and fails loudly, because a wrong answer
   would silently corrupt split rounding.
-- **No Supabase Realtime.** Refresh on foreground and on pull-to-refresh.
+- **No Supabase Realtime.** Other devices' changes are found by polling the
+  `transaction_changes` log (see PARITY.md, "Refresh model").
 - **Privacy mode redacts; it never blurs.** `filter` is declared for Android only
   in React Native and silently does nothing on iOS. Hide values with
   `<PrivacyValue>`, and set its `hidden` prop to reproduce the web app's

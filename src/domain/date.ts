@@ -1,7 +1,7 @@
 /**
  * @vendored-from antunello-app:utils/date.ts
  * @upstream-sha256 4085721d88b0d479f8596d2d8aab34b6aca2e6b4ad6ec54d66eba83cf875a897
- * @vendored-on 2026-12-04
+ * @vendored-on 2026-12-25
  * @parity exact
  * @divergences none
  *

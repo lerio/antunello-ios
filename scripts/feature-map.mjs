@@ -76,7 +76,7 @@ export const FEATURE_MAP = [
 
   // --- Layout components -------------------------------------------------
   { web: 'components/layout/navigation.tsx', status: 'ported', ios: ['src/app/(tabs)/_layout.tsx'] },
-  { web: 'components/layout/background-sync-provider.tsx', status: 'ported', ios: ['src/features/sync/use-remote-changes.ts', 'src/features/sync/remote-change-banner.tsx'] },
+  { web: 'components/layout/remote-sync.tsx', status: 'ported', ios: ['src/features/sync/use-remote-changes.ts', 'src/features/sync/remote-change-banner.tsx'] },
   { web: 'components/layout/privacy-provider.tsx', status: 'ported', ios: ['src/features/privacy/privacy-provider.tsx'] },
   { web: 'components/layout/privacy-toggle.tsx', status: 'ported', ios: ['src/app/(tabs)/settings.tsx'], note: 'A switch in Settings, with a preview.' },
   { web: 'components/layout/header-brand.tsx', status: 'ported', ios: ['src/components/screen-header.tsx'], note: 'Page titles live in the iOS header; the web logo gives way to them on narrow screens.' },

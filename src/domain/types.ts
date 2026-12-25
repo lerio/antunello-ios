@@ -1,7 +1,7 @@
 /**
  * @vendored-from antunello-app:types/database.ts
  * @upstream-sha256 687a50a7cd04b66d51d53241b9ee534254a50e7e0910c26db0f48bce7e178573
- * @vendored-on 2026-12-04
+ * @vendored-on 2026-12-25
  * @parity exact
  * @divergences none
  *

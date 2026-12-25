@@ -27,7 +27,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { Transaction } from '@/domain/types';
 import { convertToEUR, toRateDate } from '@/features/transactions/exchange-rates';
-import { markLocalWrite } from '@/features/sync/remote-changes';
 import { fetchTransaction } from '@/features/transactions/queries';
 import { TX, qk } from '@/lib/query-keys';
 import { requireUserId } from '@/lib/session';
@@ -121,17 +120,11 @@ async function withEurConversion(
  * moment rather than emptying. Optimistic updates still apply, so the common
  * case is correct immediately and the refetch only confirms it.
  *
+ * Also used by the remote-change watcher when another device wrote.
+ *
  * @param queryClient The client to invalidate against.
- * @param source `local` for this device's own writes, which are noted so the
- *   remote-change poller does not mistake them for another device's; `remote`
- *   when the poller itself is refreshing after a change it detected.
  */
-export function invalidateAfterWrite(
-  queryClient: QueryClient,
-  source: 'local' | 'remote' = 'local',
-): void {
-  if (source === 'local') markLocalWrite();
-
+export function invalidateAfterWrite(queryClient: QueryClient): void {
   // Prefixes, so each covers every period at once.
   const families: readonly (readonly unknown[])[] = [
     [TX, 'month'],
@@ -152,6 +145,12 @@ export function invalidateAfterWrite(
     // rather than changing which funds exist, so refetching the cheap list
     // would be pointless while missing the thing that actually changed.
     qk.fundBalances(),
+    // Views and pickers derived from transactions, outside the `tx` family.
+    ['category'],
+    ['filter'],
+    qk.budgets(),
+    qk.categoryCounts(),
+    qk.categoryRecency(),
   ];
 
   for (const queryKey of families) {

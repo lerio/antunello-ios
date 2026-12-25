@@ -17,6 +17,8 @@ import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, type AppStateStatus } from 'react-native';
 
+import { CLIENT_ID_HEADER, createClientId } from '@/domain/change-watcher';
+
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -28,7 +30,11 @@ if (!supabaseUrl || !supabaseKey) {
   );
 }
 
+/** Sent with every request so the change log records who wrote what. */
+export const clientId = createClientId(globalThis.localStorage);
+
 export const supabase = createClient(supabaseUrl, supabaseKey, {
+  global: { headers: { [CLIENT_ID_HEADER]: clientId } },
   auth: {
     storage: globalThis.localStorage,
     autoRefreshToken: true,

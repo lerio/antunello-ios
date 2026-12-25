@@ -1,86 +1,93 @@
 /**
- * Polls for changes made on another device.
+ * Picks up changes made on another device.
  *
- * Mirrors the web app's `BackgroundSyncProvider`: a cheap count-and-timestamp
- * query every 15 seconds while foregrounded, and on a change the visible data is
- * refetched in place with a banner as the cue. TanStack Query pauses an interval
- * while the app is backgrounded (its focus manager follows `AppState`), so
- * nothing polls from the background.
+ * The counterpart of the web app's `RemoteSync`: it polls the change log every
+ * 15 seconds while the app is in the foreground, refetches in place and, for a
+ * change made while the app is in use, says so in a banner. Which changes count
+ * is decided by the vendored `domain/change-watcher`.
  */
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
-import { useAuth } from '@/features/auth/auth-provider';
 import {
+  CHANGE_PAGE_SIZE,
   POLL_INTERVAL_MS,
-  describeRemoteChange,
-  detectRemoteChange,
-  getLocalWriteCount,
-  type RemoteVersion,
-} from '@/features/sync/remote-changes';
+  createChangeWatcher,
+  type TransactionChange,
+} from '@/domain/change-watcher';
+import { useAuth } from '@/features/auth/auth-provider';
 import { invalidateAfterWrite } from '@/features/transactions/mutations';
-import { supabase } from '@/lib/supabase';
+import { clientId, supabase } from '@/lib/supabase';
 
-async function fetchRemoteVersion(): Promise<RemoteVersion> {
-  const { data, count, error } = await supabase
-    .from('transactions')
-    .select('id, updated_at', { count: 'exact' })
-    .order('updated_at', { ascending: false })
+// Row-level security limits both queries to the signed-in user.
+async function fetchHead(): Promise<number> {
+  const { data, error } = await supabase
+    .from('transaction_changes')
+    .select('id')
+    .order('id', { ascending: false })
     .limit(1);
 
   if (error) throw error;
-  return { count: count ?? 0, lastUpdate: data?.[0]?.updated_at ?? '' };
+  return data[0]?.id ?? 0;
+}
+
+async function fetchSince(cursor: number): Promise<TransactionChange[]> {
+  const { data, error } = await supabase
+    .from('transaction_changes')
+    .select('id, transaction_id, op, origin')
+    .gt('id', cursor)
+    .order('id')
+    .limit(CHANGE_PAGE_SIZE);
+
+  if (error) throw error;
+  return data as TransactionChange[];
 }
 
 /**
- * @returns The banner text while a remote change is being shown, and a way to
- *   dismiss it.
+ * @returns The banner text while a remote change is being announced, and a way
+ *   to dismiss it.
  */
 export function useRemoteChanges() {
   const { session } = useAuth();
+  const userId = session?.user.id;
   const queryClient = useQueryClient();
+  const isRestoring = useIsRestoring();
   const [message, setMessage] = useState<string | null>(null);
 
-  const baseline = useRef<RemoteVersion | null>(null);
-  const writesAtBaseline = useRef(getLocalWriteCount());
-
-  const { data } = useQuery({
-    // Not under a persisted root: a stale answer from last launch would be
-    // compared against and could only ever raise a false alarm.
-    queryKey: ['remote-version'],
-    queryFn: fetchRemoteVersion,
-    enabled: Boolean(session),
-    refetchInterval: POLL_INTERVAL_MS,
-    staleTime: 0,
-    gcTime: 0,
-    retry: false,
-  });
-
   useEffect(() => {
-    if (!data) return;
+    if (!userId || isRestoring) return;
 
-    // This device wrote since the last poll, so the difference is its own.
-    const localWrites = getLocalWriteCount();
-    if (localWrites !== writesAtBaseline.current) {
-      writesAtBaseline.current = localWrites;
-      baseline.current = data;
-      return;
-    }
+    const watcher = createChangeWatcher({
+      clientId,
+      fetchHead,
+      fetchSince,
+      onRefresh: () => invalidateAfterWrite(queryClient),
+      onNotify: setMessage,
+    });
 
-    const { next, change } = detectRemoteChange(baseline.current, data);
-    baseline.current = next;
+    // The restored cache may predate changes made while the app was closed, and
+    // some of it (the first transaction date) never goes stale on its own.
+    invalidateAfterWrite(queryClient);
 
-    if (change) {
-      invalidateAfterWrite(queryClient, 'remote');
-      setMessage(describeRemoteChange(change));
-    }
-  }, [data, queryClient]);
+    const check = () => {
+      if (AppState.currentState !== 'background') void watcher.check();
+    };
 
-  // Signing out ends the session this baseline described.
-  useEffect(() => {
-    if (!session) baseline.current = null;
-  }, [session]);
+    check();
+    const interval = setInterval(check, POLL_INTERVAL_MS);
+    // `inactive` (Control Center, a system dialog) is not leaving the app.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') watcher.markAway();
+      else if (state === 'active') check();
+    });
+
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, [userId, isRestoring, queryClient]);
 
   // Derived rather than cleared: nothing is shown while signed out.
   return { message: session ? message : null, dismiss: () => setMessage(null) };
